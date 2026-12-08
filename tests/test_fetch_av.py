@@ -1,16 +1,8 @@
 import os, sys, tempfile, unittest
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'pipeline'))
 
-# load_key is importable without running the fetch loop: read the function only
-import importlib.util
-spec = importlib.util.spec_from_file_location('fetch_av', os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'pipeline', 'fetch_av.py'))
-
-src = open(spec.origin).read()
-head = src.split('KEY=load_key()')[0]  # stop before module-level execution
-ns = {'__file__': spec.origin}
-exec(compile(head, 'fetch_av', 'exec'), ns)
-load_key = ns['load_key']
+import fetch_av  # import-safe: network fetch runs only under __main__
+load_key = fetch_av.load_key
 
 class TestLoadKey(unittest.TestCase):
     def test_env_var(self):

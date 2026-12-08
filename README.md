@@ -1,6 +1,6 @@
 # GapWatch
 
-Do 24/7 tokenized-stock gaps on Solana close at the next Wall Street open? GapWatch measures it, live and historically, instead of guessing.
+Do 24/7 tokenized-stock gaps on Solana close at the next Wall Street open? GapWatch measures it from hourly snapshots and history, instead of guessing.
 
 Tokenized stocks (xStocks) trade around the clock on Solana DEXs. Wall Street does not. When the NYSE is closed, the token price drifts away from the last close. Trackers show that gap. GapWatch answers the only question that matters: **has this kind of gap actually been closing at the next open, for this asset, after costs?**
 
@@ -15,7 +15,9 @@ Tokenized stocks (xStocks) trade around the clock on Solana DEXs. Wall Street do
 
 Universe: NVDA, TSLA, CRCL, SPY, MSFT (xStocks on Solana, selected by an automated data gate: contract-verified pools, reserve >= $50k, recent trades, clean hourly OHLCV).
 
-Tests: `python3 -m unittest discover -s tests -q` (stdlib unittest, no pytest).\n\n## How CoinGecko API is used
+Tests: `python3 -m unittest discover -s tests -q` (stdlib unittest, no pytest).
+
+## How CoinGecko API is used
 
 CoinGecko API data is the core of the product:
 

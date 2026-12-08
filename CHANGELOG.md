@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.7.8] - 2026-12-08 (late night, post-v0.7.7 re-audit)
+
+Both reviewers re-audited v0.7.7 (8.1/10). Four findings, all verified in code,
+all fixed. Version note: v0.7.4 and v0.7.6 were reserved for bell releases that
+kept getting preempted by review rounds; from here tags are sequential - this is
+v0.7.8, and tomorrow's bell release will be v0.7.9.
+
+### Fixed
+- README line 18 had a literal "\n\n" that swallowed the "How CoinGecko API is
+  used" heading
+- README intro no longer says "live and historically" (snapshots and history)
+- fetch_av.py is now import-safe: the fetch loop runs under __main__, so tests
+  import the module instead of exec'ing a slice of its source (brittleness fix)
+- renderBell: firstReal.date and the truncated hash now go through esc()
+
 ## [0.7.7] - 2026-12-08 (late night, third re-audit pass)
 
 Fourth external review round (both reviewers re-audited v0.7.5; all findings Low).

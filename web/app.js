@@ -512,7 +512,7 @@ function renderBell(){
       `<div><b>${posted}</b><span>bells posted</span></div>`+
       `<div><b>${missed}</b><span>missed</span></div>`+
       `<div><b>${misfires}</b><span>misfires</span></div>`+
-      `<div><b>${firstReal?firstReal.date:'-'}</b><span>first bell</span></div>`+
+      `<div><b>${firstReal?esc(firstReal.date):'-'}</b><span>first bell</span></div>`+
       `<div><b>devnet</b><span>network</span></div>`;
     el.innerHTML = [...b].reverse().map(x=>
       `<div class="bell-item${x.missed?' missed':''}"><span class="date">${esc(x.date)}</span>`+
@@ -520,7 +520,7 @@ function renderBell(){
       `${x.misfire?'<span class="badge warn">misfire - empty snapshot bug</span>':''}`+
       `${x.superseded?'<span class="badge warn">superseded</span>':''}`+
       `${x.explorer?`<a href="${esc(x.explorer)}" rel="noopener">explorer</a>`:''}`+
-      `<span class="hash">hash ${x.hash?x.hash.slice(0,12)+'...':''}</span>`+
+      `<span class="hash">hash ${x.hash?esc(x.hash.slice(0,12))+'...':''}</span>`+
       `${(x.missed||x.misfire)?'':`<button class="vbtn" data-date="${esc(x.date)}">verify</button><span class="al-out" id="vres-${esc(x.date)}"></span>`}</div>`
     ).join('') || '<p class="hm-note">No bells yet.</p>';
     el.querySelectorAll('.vbtn').forEach(btn=>{
