@@ -38,3 +38,7 @@
 ## [0.4.2] - 2026-12-08
 ### Fixed
 - Link color readable on the dark theme (bell explorer links).
+
+## [0.4.3] - 2026-12-08
+### Added
+- tests/test_engine.py: 10 unit tests - session calendar (bounds, weekend, holiday, event types), closure categories (matched/undershoot/overshoot/opposite on synthetic events), multiplier application.
