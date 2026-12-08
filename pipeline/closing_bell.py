@@ -85,4 +85,10 @@ if __name__ == '__main__':
     print(f'memo ({len(text)} chars): {text}')
     if cmd == 'send':
         sig = send_memo(sys.argv[2], text)
-        print(f'signature: https://explorer.solana.com/tx/{sig}?cluster=devnet')
+        url = f'https://explorer.solana.com/tx/{sig}?cluster=devnet'
+        bells_path = f'{OUT}/data/bells.json'
+        bells = json.load(open(bells_path)) if os.path.exists(bells_path) else []
+        bells.append({'date': snap['session_date_utc'], 'missed': False,
+                      'hash': snap['sha256'], 'explorer': url})
+        json.dump(bells, open(bells_path, 'w'), indent=1)
+        print(f'signature: {url}')

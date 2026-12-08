@@ -19,10 +19,12 @@ function renderSession(){
 function renderBoard(){
   const tb = $('#board tbody'); tb.innerHTML='';
   const rows = Object.entries(DATA).map(([sym,r])=>{
-    const evs = r.events.filter(e=>e.gap!=null);
-    const last = evs[evs.length-1];
     const li = LIVE && LIVE.assets && LIVE.assets[sym];
-    return {sym, gap: last? last.gap : null, raw: last? last.gap_raw:null, base: last? last.baseline:null,
+    // live corrected gap (already in %) wins; fall back to last backtest event (log fraction)
+    const gap = li && li.corrected_gap_pct!=null ? li.corrected_gap_pct/100 : null;
+    const raw = li && li.raw_gap_pct!=null ? li.raw_gap_pct/100 : null;
+    const base = li && li.baseline_premium_pct!=null ? li.baseline_premium_pct/100 : null;
+    return {sym, gap, raw, base,
             reserve: li? li.reserve_usd : null, age: li? li.data_age_min : null};
   }).sort((a,b)=>Math.abs(b.gap||0)-Math.abs(a.gap||0));
   for(const r of rows){
@@ -75,8 +77,8 @@ function renderVenues(sym){
   for(const p of v.pools){
     const share = tot? (p.vol_h24||0)/tot : 0;
     const tr=document.createElement('tr');
-    tr.innerHTML = `<td>${p.name}</td><td>${p.dex}</td><td>${fmtUsd(p.reserve_usd||0)}</td><td>${fmtUsd(p.vol_h24||0)}</td><td>${(share*100).toFixed(0)}%</td>`+
-      `<td>${p.selected?'<b>selected</b>':''} ${share>=0.9?'<span class="badge">single point of failure</span>':''}</td>`;
+    tr.innerHTML = `<td>${p.name}</td><td>${p.dex}</td><td>${fmtUsd(p.reserve_usd||0)}</td><td>${fmtUsd(p.vol_h24||0)}</td><td>${((p.vol_share!=null?p.vol_share:share)*100).toFixed(0)}%</td>`+
+      `<td>${p.selected?'<b>selected</b>':''} ${v.single_point_of_failure && p.selected?'<span class="badge">single point of failure</span>':''}</td>`;
     tb.appendChild(tr);
   }
   $('#venue-note').textContent = `Selected pool = highest reserve above $50k floor with recent trades. Mapping confidence: ${v.confidence}. Volume = visible onchain volume, not executable depth.`;
