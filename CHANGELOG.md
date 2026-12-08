@@ -34,3 +34,7 @@
 - Venue panel uses snapshot volume shares and the 80% SPOF rule.
 ### Changed
 - GitHub Pages enabled (main branch, root): live demo at /gapwatch-solana/web/.
+
+## [0.4.2] - 2026-12-08
+### Fixed
+- Link color readable on the dark theme (bell explorer links).
