@@ -25,3 +25,12 @@
 ## [0.4.0] - 2026-12-08
 ### Added
 - update_live.py: live.json now carries current price, raw gap, baseline premium (median of last 20 session closes), corrected gap per asset - same log-space math as the backtest - plus venue 24h volume shares, share-denominator note, and single-point-of-failure badge (top pool >= 80% of listed volume).
+
+## [0.4.1] - 2026-12-08
+### Added
+- data/bells.json feed for the Closing Bell tab; closing_bell.py appends each sent bell. First bell (2026-12-08) recorded.
+### Fixed
+- Gap Board ranks by live corrected gap (was: last backtest event); raw gap and baseline premium shown from the live snapshot.
+- Venue panel uses snapshot volume shares and the 80% SPOF rule.
+### Changed
+- GitHub Pages enabled (main branch, root): live demo at /gapwatch-solana/web/.
