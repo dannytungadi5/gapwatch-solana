@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T05:21:05.671979+00:00",
+ "generated_at": "2026-12-08T07:45:01.326573+00:00",
  "session": {
   "status": "overnight",
   "open": false
@@ -7,23 +7,63 @@
  "assets": {
   "NVDA": {
    "reserve_usd": 2386461.1824,
-   "data_age_min": 21
+   "data_age_min": 10.0,
+   "price_usd": 134.1837228947169,
+   "price_ts": "2026-12-08T07:35:00+00:00",
+   "ref_close": 130.87,
+   "ref_session": "2026-12-07",
+   "multiplier": 1.0028200945446666,
+   "raw_gap_pct": 2.244,
+   "baseline_premium_pct": 0.048,
+   "corrected_gap_pct": 2.195
   },
   "TSLA": {
    "reserve_usd": 1935184.9813,
-   "data_age_min": 21
+   "data_age_min": 27.0,
+   "price_usd": 369.86783695904006,
+   "price_ts": "2026-12-08T07:18:00+00:00",
+   "ref_close": 368.12,
+   "ref_session": "2026-12-07",
+   "multiplier": 1.0,
+   "raw_gap_pct": 0.475,
+   "baseline_premium_pct": -0.196,
+   "corrected_gap_pct": 0.672
   },
   "CRCL": {
    "reserve_usd": 2235238.0625,
-   "data_age_min": 21
+   "data_age_min": 8.0,
+   "price_usd": 46.02709615719722,
+   "price_ts": "2026-12-08T07:37:00+00:00",
+   "ref_close": 45.57,
+   "ref_session": "2026-12-07",
+   "multiplier": 1.0,
+   "raw_gap_pct": 1.003,
+   "baseline_premium_pct": 0.527,
+   "corrected_gap_pct": 0.474
   },
   "SPY": {
    "reserve_usd": 1937881.8776,
-   "data_age_min": 21
+   "data_age_min": 34.0,
+   "price_usd": 727.3745197091181,
+   "price_ts": "2026-12-08T07:11:00+00:00",
+   "ref_close": 721.14,
+   "ref_session": "2026-12-07",
+   "multiplier": 1.007474126658766,
+   "raw_gap_pct": 0.116,
+   "baseline_premium_pct": 0.033,
+   "corrected_gap_pct": 0.083
   },
   "MSFT": {
    "reserve_usd": 335714.2747,
-   "data_age_min": 21
+   "data_age_min": 10.0,
+   "price_usd": 462.9694054931317,
+   "price_ts": "2026-12-08T07:35:00+00:00",
+   "ref_close": 458.57,
+   "ref_session": "2026-12-07",
+   "multiplier": 1.0072609810787718,
+   "raw_gap_pct": 0.232,
+   "baseline_premium_pct": 0.106,
+   "corrected_gap_pct": 0.126
   }
  },
  "venues": {
@@ -35,7 +75,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 2386461.1824,
      "vol_h24": 2445454.51261699,
-     "selected": true
+     "selected": true,
+     "vol_share": 0.541
     },
     {
      "name": "SI / NVDAx",
@@ -43,7 +84,8 @@
      "dex": "raydium",
      "reserve_usd": 472369.3126,
      "vol_h24": 173844.185788483,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0385
     },
     {
      "name": "NVDAx / SOL",
@@ -51,7 +93,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 322678.8693,
      "vol_h24": 762046.645098337,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.1686
     },
     {
      "name": "SPCXx / NVDAx",
@@ -59,7 +102,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 239247.3773,
      "vol_h24": 254977.173537144,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0564
     },
     {
      "name": "NVDAx / USDC",
@@ -67,7 +111,8 @@
      "dex": "orca",
      "reserve_usd": 227887.0803,
      "vol_h24": 396734.718321973,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0878
     },
     {
      "name": "NVDAx / SOL",
@@ -75,10 +120,13 @@
      "dex": "meteora",
      "reserve_usd": 131363.0577,
      "vol_h24": 487504.327283427,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.1078
     }
    ],
-   "confidence": "ticker+contract match, trades verified"
+   "confidence": "ticker+contract match, trades verified",
+   "volume_share_scope": "share of 24h volume across the pools listed for this verified contract (CoinGecko onchain API)",
+   "single_point_of_failure": false
   },
   "TSLA": {
    "pools": [
@@ -88,7 +136,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 1935184.9813,
      "vol_h24": 5186019.34279638,
-     "selected": true
+     "selected": true,
+     "vol_share": 0.7354
     },
     {
      "name": "TSLAx / USDC",
@@ -96,7 +145,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 318322.9048,
      "vol_h24": 482080.767662819,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0684
     },
     {
      "name": "TSLAx / USDC",
@@ -104,7 +154,8 @@
      "dex": "byreal",
      "reserve_usd": 137774.639,
      "vol_h24": 213211.938140023,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0302
     },
     {
      "name": "TSLAx / USDC",
@@ -112,7 +163,8 @@
      "dex": "orca",
      "reserve_usd": 77354.8801,
      "vol_h24": 313616.2580066,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0445
     },
     {
      "name": "TSLA / TSLAx",
@@ -120,7 +172,8 @@
      "dex": "meteora",
      "reserve_usd": 66342.9392,
      "vol_h24": 798722.946356006,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.1133
     },
     {
      "name": "TSLAx / SOL",
@@ -128,10 +181,13 @@
      "dex": "raydium-clmm",
      "reserve_usd": 35925.9699,
      "vol_h24": 58784.7157814722,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0083
     }
    ],
-   "confidence": "ticker+contract match, trades verified"
+   "confidence": "ticker+contract match, trades verified",
+   "volume_share_scope": "share of 24h volume across the pools listed for this verified contract (CoinGecko onchain API)",
+   "single_point_of_failure": false
   },
   "CRCL": {
    "pools": [
@@ -141,7 +197,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 2235238.0625,
      "vol_h24": 3189807.49739894,
-     "selected": true
+     "selected": true,
+     "vol_share": 0.6938
     },
     {
      "name": "CRCLx / SOL",
@@ -149,7 +206,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 617908.8319,
      "vol_h24": 813507.750640413,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.1769
     },
     {
      "name": "CRCLx / USDC",
@@ -157,7 +215,8 @@
      "dex": "byreal",
      "reserve_usd": 487375.7231,
      "vol_h24": 154968.232866368,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0337
     },
     {
      "name": "CRCLx / USDC",
@@ -165,7 +224,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 437337.9348,
      "vol_h24": 81761.0014330621,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0178
     },
     {
      "name": "CRCLx / SOL",
@@ -173,7 +233,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 157782.6363,
      "vol_h24": 312229.642586437,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0679
     },
     {
      "name": "MSTRx / CRCLx",
@@ -181,10 +242,13 @@
      "dex": "raydium-clmm",
      "reserve_usd": 33504.1216,
      "vol_h24": 45143.0064043872,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0098
     }
    ],
-   "confidence": "ticker+contract match, trades verified"
+   "confidence": "ticker+contract match, trades verified",
+   "volume_share_scope": "share of 24h volume across the pools listed for this verified contract (CoinGecko onchain API)",
+   "single_point_of_failure": false
   },
   "SPY": {
    "pools": [
@@ -194,7 +258,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 1937881.8776,
      "vol_h24": 304499.526825441,
-     "selected": true
+     "selected": true,
+     "vol_share": 0.0732
     },
     {
      "name": "STONK / SPYx",
@@ -202,7 +267,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 919963.9316,
      "vol_h24": 142805.399988506,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0343
     },
     {
      "name": "SPYx / SOL",
@@ -210,7 +276,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 341193.7484,
      "vol_h24": 101507.129638889,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0244
     },
     {
      "name": "SPYx / USDC",
@@ -218,7 +285,8 @@
      "dex": "byreal",
      "reserve_usd": 208041.3764,
      "vol_h24": 1117518.0761501,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.2687
     },
     {
      "name": "SPYx / USDC",
@@ -226,7 +294,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 206787.1286,
      "vol_h24": 2407356.55554718,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.5788
     },
     {
      "name": "SPYx / USDC",
@@ -234,10 +303,13 @@
      "dex": "orca",
      "reserve_usd": 153042.4182,
      "vol_h24": 85787.3407320077,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0206
     }
    ],
-   "confidence": "ticker+contract match, trades verified"
+   "confidence": "ticker+contract match, trades verified",
+   "volume_share_scope": "share of 24h volume across the pools listed for this verified contract (CoinGecko onchain API)",
+   "single_point_of_failure": false
   },
   "MSFT": {
    "pools": [
@@ -247,7 +319,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 335714.2747,
      "vol_h24": 129615.029879349,
-     "selected": true
+     "selected": true,
+     "vol_share": 0.4903
     },
     {
      "name": "MSFTx / USDC",
@@ -255,7 +328,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 225157.5682,
      "vol_h24": 84086.3786552684,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.3181
     },
     {
      "name": "MSFTx / USDC",
@@ -263,7 +337,8 @@
      "dex": "hadron",
      "reserve_usd": 25333.1695,
      "vol_h24": 30398.7672262782,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.115
     },
     {
      "name": "LinkedInu / MSFTx",
@@ -271,7 +346,8 @@
      "dex": "raydium",
      "reserve_usd": 20561.1108,
      "vol_h24": 3344.6820158886,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0127
     },
     {
      "name": "MSFTx / SOL",
@@ -279,7 +355,8 @@
      "dex": "raydium-clmm",
      "reserve_usd": 14808.5473,
      "vol_h24": 13779.4414468664,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0521
     },
     {
      "name": "Qubits / MSFTx",
@@ -287,10 +364,13 @@
      "dex": "pumpswap",
      "reserve_usd": 9560.7723,
      "vol_h24": 3119.7086140144,
-     "selected": false
+     "selected": false,
+     "vol_share": 0.0118
     }
    ],
-   "confidence": "ticker+contract match, trades verified"
+   "confidence": "ticker+contract match, trades verified",
+   "volume_share_scope": "share of 24h volume across the pools listed for this verified contract (CoinGecko onchain API)",
+   "single_point_of_failure": false
   }
  }
 }
