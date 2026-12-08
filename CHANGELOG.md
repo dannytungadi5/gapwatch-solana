@@ -42,3 +42,7 @@
 ## [0.4.3] - 2026-12-08
 ### Added
 - tests/test_engine.py: 10 unit tests - session calendar (bounds, weekend, holiday, event types), closure categories (matched/undershoot/overshoot/opposite on synthetic events), multiplier application.
+
+## [0.4.4] - 2026-12-08
+### Added
+- README: live demo link (GitHub Pages) + two screenshots (Gap Board/asset detail, Closing Bell).
