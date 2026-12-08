@@ -1,0 +1,442 @@
+{
+ "checked_at": "2026-12-08T05:13:38.247725+00:00",
+ "assets": [
+  {
+   "asset": "NVDA",
+   "rwa_id": "nvidia",
+   "checks": {
+    "1_in_list_and_markets": true,
+    "2_contract_match": true,
+    "4_liquidity": true,
+    "4b_recent_trades": true,
+    "5_ohlcv": true,
+    "5b_minute": true,
+    "3_issuer_multiplier": "PENDING-issuer-docs",
+    "6_av_budget": "OK-arithmetic (5 assets, 1 batch/day)"
+   },
+   "status": "PASS",
+   "coin_ids": [
+    "nvidia-backpack-securities",
+    "nvidia-bstocks",
+    "nvidia-coinbase-tokenized-stock",
+    "nvidia-dinari-tokenized-stock",
+    "nvidia-eqx-tokenized-stock",
+    "nvidia-ondo-tokenized-stock",
+    "nvidia-robinhood-tokenized-stock",
+    "nvidia-rstock-2",
+    "nvidia-xstock",
+    "wrapped-nvidia-xstock"
+   ],
+   "issuer_coin": "nvidia-xstock",
+   "platform_chains": [
+    "arbitrum-one",
+    "ethereum",
+    "binance-smart-chain",
+    "tron",
+    "ink",
+    "the-open-network",
+    "solana",
+    "mantle",
+    "x-layer",
+    "hyperliquid"
+   ],
+   "solana_contract": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+   "pool_count_matched": 11,
+   "pool": {
+    "address": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
+    "name": "NVDAx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "2373291.618",
+    "vol_h24": "2446542.08469802"
+   },
+   "trades_24h_sample": 300,
+   "ohlcv_hour_rows": 336,
+   "ohlcv_hour_gaps": 0,
+   "ohlcv_min_rows": 120
+  },
+  {
+   "asset": "GOOGL",
+   "rwa_id": "alphabet-class-a",
+   "checks": {
+    "1_in_list_and_markets": true,
+    "2_contract_match": true,
+    "4_liquidity": true,
+    "4b_recent_trades": true,
+    "5_ohlcv": false,
+    "5b_minute": true,
+    "3_issuer_multiplier": "PENDING-issuer-docs",
+    "6_av_budget": "OK-arithmetic (5 assets, 1 batch/day)"
+   },
+   "status": "FAIL",
+   "coin_ids": [
+    "alphabet-backpack-securities",
+    "alphabet-bstocks-tokenized-stock",
+    "alphabet-class-a-eqx-tokenized-stock",
+    "alphabet-class-a-ondo-tokenized-stock",
+    "alphabet-class-a-robinhood-tokenized-stock",
+    "alphabet-coinbase-tokenized-stock",
+    "alphabet-dinari-tokenized-stock",
+    "alphabet-rstock",
+    "alphabet-xstock",
+    "wrapped-alphabet-xstock"
+   ],
+   "issuer_coin": "alphabet-xstock",
+   "platform_chains": [
+    "arbitrum-one",
+    "mantle",
+    "ethereum",
+    "binance-smart-chain",
+    "solana",
+    "the-open-network"
+   ],
+   "solana_contract": "XsCPL9dNWBMvFtTmwcCA5v3xWPSMEBCszbQdiLLq6aN",
+   "pool_count_matched": 9,
+   "pool": {
+    "address": "B8YAwjGYk6qidWzGBXMAxP7nYfG8g74EZ3Y4gFSsobRw",
+    "name": "GOOGLx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "1236825.0776",
+    "vol_h24": "404936.682694321"
+   },
+   "trades_24h_sample": 300,
+   "ohlcv_hour_rows": 336,
+   "ohlcv_hour_gaps": 6,
+   "ohlcv_min_rows": 120
+  },
+  {
+   "asset": "TSLA",
+   "rwa_id": "tesla",
+   "checks": {
+    "1_in_list_and_markets": true,
+    "2_contract_match": true,
+    "4_liquidity": true,
+    "4b_recent_trades": true,
+    "5_ohlcv": true,
+    "5b_minute": true,
+    "3_issuer_multiplier": "PENDING-issuer-docs",
+    "6_av_budget": "OK-arithmetic (5 assets, 1 batch/day)"
+   },
+   "status": "PASS",
+   "coin_ids": [
+    "tesla-backpack-securities",
+    "tesla-bstocks-tokenized-stock",
+    "tesla-coinbase-tokenized-stocks",
+    "tesla-dinari-tokenized-stock",
+    "tesla-eqx-tokenized-stock",
+    "tesla-ondo-tokenized-stock",
+    "tesla-robinhood-tokenized-stock",
+    "tesla-rstock-2",
+    "tesla-xstock",
+    "wrapped-tesla-xstock"
+   ],
+   "issuer_coin": "tesla-xstock",
+   "platform_chains": [
+    "arbitrum-one",
+    "mantle",
+    "ethereum",
+    "binance-smart-chain",
+    "solana",
+    "the-open-network"
+   ],
+   "solana_contract": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+   "pool_count_matched": 9,
+   "pool": {
+    "address": "8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
+    "name": "TSLAx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "1917862.9639",
+    "vol_h24": "4952606.94555552"
+   },
+   "trades_24h_sample": 300,
+   "ohlcv_hour_rows": 336,
+   "ohlcv_hour_gaps": 1,
+   "ohlcv_min_rows": 120
+  },
+  {
+   "asset": "CRCL",
+   "rwa_id": "circle-internet-group",
+   "checks": {
+    "1_in_list_and_markets": true,
+    "2_contract_match": true,
+    "4_liquidity": true,
+    "4b_recent_trades": true,
+    "5_ohlcv": true,
+    "5b_minute": true,
+    "3_issuer_multiplier": "PENDING-issuer-docs",
+    "6_av_budget": "OK-arithmetic (5 assets, 1 batch/day)"
+   },
+   "status": "PASS",
+   "coin_ids": [
+    "circle-internet-group-bstock",
+    "circle-internet-group-dinari-tokenized-stock",
+    "circle-internet-group-inc-coinbase-tokenized-stock",
+    "circle-internet-group-ondo-tokenized-stock",
+    "circle-internet-group-robinhood-tokenized-stock",
+    "circle-rstock-2",
+    "circle-xstock",
+    "wrapped-circle-xstock"
+   ],
+   "issuer_coin": "circle-xstock",
+   "platform_chains": [
+    "solana",
+    "ethereum",
+    "binance-smart-chain",
+    "arbitrum-one"
+   ],
+   "solana_contract": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+   "pool_count_matched": 11,
+   "pool": {
+    "address": "GYqHjuDzTiw7i52Xv1qohDE6eJr6eSZpsrBVikGZyaFV",
+    "name": "CRCLx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "2227357.4733",
+    "vol_h24": "3192701.79994411"
+   },
+   "trades_24h_sample": 300,
+   "ohlcv_hour_rows": 336,
+   "ohlcv_hour_gaps": 0,
+   "ohlcv_min_rows": 120
+  },
+  {
+   "asset": "SPY",
+   "rwa_id": "spdr-s-p-500-etf-trust",
+   "checks": {
+    "1_in_list_and_markets": true,
+    "2_contract_match": true,
+    "4_liquidity": true,
+    "4b_recent_trades": true,
+    "5_ohlcv": true,
+    "5b_minute": true,
+    "3_issuer_multiplier": "PENDING-issuer-docs",
+    "6_av_budget": "OK-arithmetic (5 assets, 1 batch/day)"
+   },
+   "status": "PASS",
+   "coin_ids": [
+    "sp500-xstock",
+    "spdr-s-p-500-etf-ondo-tokenized-etf",
+    "spdr-s-p-500-etf-rstock",
+    "spdr-s-p-500-etf-trust-eqx-tokenized-etf",
+    "spdr-s-p-500-etf-trust-robinhood-tokenized-stock",
+    "spy-bstocks-tokenized-stock",
+    "state-street-spdr-s-p-500-etf-trust-backpack-securities",
+    "state-street-spdr-s-p-500-etf-trust-dinari-tokenized-etf",
+    "wrapped-sp500-xstock"
+   ],
+   "issuer_coin": "sp500-xstock",
+   "platform_chains": [
+    "arbitrum-one",
+    "ethereum",
+    "binance-smart-chain",
+    "solana",
+    "hyperliquid",
+    "monad"
+   ],
+   "solana_contract": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+   "pool_count_matched": 10,
+   "pool": {
+    "address": "6truu3rZuiB9rKQg4VYC3Dt3QwV7DgwGqXrYUcrvnDDE",
+    "name": "SPYx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "1938978.5139",
+    "vol_h24": "299946.672200488"
+   },
+   "trades_24h_sample": 300,
+   "ohlcv_hour_rows": 336,
+   "ohlcv_hour_gaps": 2,
+   "ohlcv_min_rows": 120
+  },
+  {
+   "asset": "AAPL",
+   "rwa_id": "apple",
+   "checks": {
+    "1_in_list_and_markets": true,
+    "2_contract_match": true,
+    "4_liquidity": true,
+    "4b_recent_trades": true,
+    "5_ohlcv": false,
+    "5b_minute": true,
+    "3_issuer_multiplier": "PENDING-issuer-docs",
+    "6_av_budget": "OK-arithmetic (5 assets, 1 batch/day)"
+   },
+   "status": "FAIL",
+   "coin_ids": [
+    "apple-backpack-securities",
+    "apple-bstocks-tokenized-stock",
+    "apple-coinbase-tokenized-stock",
+    "apple-dinari-tokenized-stock",
+    "apple-eqx-tokenized-stock",
+    "apple-ondo-tokenized-stock",
+    "apple-reality-protocol",
+    "apple-robinhood-tokenized-stock",
+    "apple-xstock",
+    "wrapped-apple-xstock"
+   ],
+   "issuer_coin": "apple-xstock",
+   "platform_chains": [
+    "arbitrum-one",
+    "the-open-network",
+    "ethereum",
+    "mantle",
+    "binance-smart-chain",
+    "solana"
+   ],
+   "solana_contract": "XsbEhLAtcf6HdfpFZ5xEMdqW8nfAvcsP5bdudRLJzJp",
+   "pool_count_matched": 9,
+   "pool": {
+    "address": "CKwJZwm7oj3nu4653N1EpDrqXbXAYXoPFiPeEnLouF8y",
+    "name": "AAPLx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "298088.5616",
+    "vol_h24": "111532.436565093"
+   },
+   "trades_24h_sample": 300,
+   "ohlcv_hour_rows": 336,
+   "ohlcv_hour_gaps": 33,
+   "ohlcv_min_rows": 120
+  },
+  {
+   "asset": "MSFT",
+   "rwa_id": "microsoft",
+   "checks": {
+    "1_in_list_and_markets": true,
+    "2_contract_match": true,
+    "4_liquidity": true,
+    "4b_recent_trades": true,
+    "5_ohlcv": true,
+    "5b_minute": true,
+    "3_issuer_multiplier": "PENDING-issuer-docs",
+    "6_av_budget": "OK-arithmetic (5 assets, 1 batch/day)"
+   },
+   "status": "PASS",
+   "coin_ids": [
+    "microsoft-bstocks-tokenized-stock",
+    "microsoft-coinbase-tokenized-stock",
+    "microsoft-dinari-tokenized-stock",
+    "microsoft-eqx-tokenized-stock",
+    "microsoft-ondo-tokenized-stock",
+    "microsoft-robinhood-tokenized-stock",
+    "microsoft-rstock",
+    "microsoft-xstock",
+    "wrapped-microsoft-xstock"
+   ],
+   "issuer_coin": "microsoft-xstock",
+   "platform_chains": [
+    "arbitrum-one",
+    "mantle",
+    "ethereum",
+    "binance-smart-chain",
+    "solana",
+    "the-open-network"
+   ],
+   "solana_contract": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX",
+   "pool_count_matched": 5,
+   "pool": {
+    "address": "D6bRhQUcR9B7bPbbqgxpE17MjyUjBtr8hHQCcJoHrrv1",
+    "name": "MSFTx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "335363.9",
+    "vol_h24": "129614.213003888"
+   },
+   "trades_24h_sample": 300,
+   "ohlcv_hour_rows": 336,
+   "ohlcv_hour_gaps": 0,
+   "ohlcv_min_rows": 120
+  },
+  {
+   "asset": "META",
+   "rwa_id": "meta-platforms",
+   "checks": {
+    "1_in_list_and_markets": true,
+    "2_contract_match": true,
+    "4_liquidity": true,
+    "4b_recent_trades": true,
+    "5_ohlcv": false,
+    "5b_minute": true,
+    "3_issuer_multiplier": "PENDING-issuer-docs",
+    "6_av_budget": "OK-arithmetic (5 assets, 1 batch/day)"
+   },
+   "status": "FAIL",
+   "coin_ids": [
+    "meta-coinbase-tokenized-stock",
+    "meta-platforms-backpack-securities",
+    "meta-platforms-bstocks-tokenized-stock",
+    "meta-platforms-dinari-tokenized-stock",
+    "meta-platforms-eqx-tokenized-stock",
+    "meta-platforms-ondo-tokenized-stock",
+    "meta-platforms-robinhood-tokenized-stock",
+    "meta-platforms-rstock",
+    "meta-xstock",
+    "wrapped-meta-xstock"
+   ],
+   "issuer_coin": "meta-xstock",
+   "platform_chains": [
+    "arbitrum-one",
+    "mantle",
+    "ethereum",
+    "binance-smart-chain",
+    "solana",
+    "the-open-network"
+   ],
+   "solana_contract": "Xsa62P5mvPszXL1krVUnU5ar38bBSVcWAB6fmPCo5Zu",
+   "pool_count_matched": 8,
+   "pool": {
+    "address": "3L7KbPVaAQA4UTecaGQYsm6UCq5F3sZM9zAYkxqYt63j",
+    "name": "METAx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "889733.4205",
+    "vol_h24": "625118.657946293"
+   },
+   "trades_24h_sample": 300,
+   "ohlcv_hour_rows": 336,
+   "ohlcv_hour_gaps": 14,
+   "ohlcv_min_rows": 120
+  },
+  {
+   "asset": "COIN",
+   "rwa_id": "coinbase",
+   "checks": {
+    "1_in_list_and_markets": true,
+    "2_contract_match": true,
+    "4_liquidity": true,
+    "4b_recent_trades": true,
+    "5_ohlcv": false,
+    "5b_minute": true,
+    "3_issuer_multiplier": "PENDING-issuer-docs",
+    "6_av_budget": "OK-arithmetic (5 assets, 1 batch/day)"
+   },
+   "status": "FAIL",
+   "coin_ids": [
+    "coinbase-bstocks-tokenized-stock",
+    "coinbase-global-dinari-tokenized-stock",
+    "coinbase-global-inc-st0x",
+    "coinbase-ondo-tokenized-stock",
+    "coinbase-robinhood-tokenized-stock",
+    "coinbase-rstock",
+    "coinbase-xstock",
+    "wrapped-coinbase-xstock"
+   ],
+   "issuer_coin": "coinbase-xstock",
+   "platform_chains": [
+    "arbitrum-one",
+    "ethereum",
+    "binance-smart-chain",
+    "solana"
+   ],
+   "solana_contract": "Xs7ZdzSHLU9ftNJsii5fCeJhoRWSC32SQGzGQtePxNu",
+   "pool_count_matched": 10,
+   "pool": {
+    "address": "w7SGmPeXoMCsjvXqgsAmUn56uypyDsjAtsxeVkaiqxa",
+    "name": "COINx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "791854.1595",
+    "vol_h24": "42425.8682272449"
+   },
+   "trades_24h_sample": 300,
+   "ohlcv_hour_rows": 336,
+   "ohlcv_hour_gaps": 73,
+   "ohlcv_min_rows": 120
+  }
+ ],
+ "gate_decision": "FULL GO",
+ "passed": 5
+}

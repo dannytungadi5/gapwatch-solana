@@ -1,0 +1,166 @@
+{
+ "issuer": "xStocks (Backed Finance)",
+ "network": "solana",
+ "min_reserve_usd": 50000,
+ "generated_at": "2026-12-08T05:13:56.034707+00:00",
+ "source": "pipeline/data_gate.py gate run 2026-12-08T05:13:38.247725+00:00",
+ "assets": [
+  {
+   "symbol": "NVDA",
+   "rwa_id": "nvidia",
+   "coin_id": "nvidia-xstock",
+   "solana_contract": "Xsc9qvGR1efVDFGLrVsmkzv3qi45LTBjeUKSPmx9qEh",
+   "pool": {
+    "address": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
+    "name": "NVDAx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "2373291.618",
+    "vol_h24": "2446542.08469802"
+   },
+   "chains": [
+    "arbitrum-one",
+    "ethereum",
+    "binance-smart-chain",
+    "tron",
+    "ink",
+    "the-open-network",
+    "solana",
+    "mantle",
+    "x-layer",
+    "hyperliquid"
+   ],
+   "verification": {
+    "contract_match": true,
+    "reserve_usd": "2373291.618",
+    "trades_24h_sample": 300,
+    "ohlcv_hour_rows": 336,
+    "ohlcv_hour_gaps": 0,
+    "ohlcv_min_rows": 120,
+    "date": "2026-12-08"
+   },
+   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+  },
+  {
+   "symbol": "TSLA",
+   "rwa_id": "tesla",
+   "coin_id": "tesla-xstock",
+   "solana_contract": "XsDoVfqeBukxuZHWhdvWHBhgEHjGNst4MLodqsJHzoB",
+   "pool": {
+    "address": "8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
+    "name": "TSLAx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "1917862.9639",
+    "vol_h24": "4952606.94555552"
+   },
+   "chains": [
+    "arbitrum-one",
+    "mantle",
+    "ethereum",
+    "binance-smart-chain",
+    "solana",
+    "the-open-network"
+   ],
+   "verification": {
+    "contract_match": true,
+    "reserve_usd": "1917862.9639",
+    "trades_24h_sample": 300,
+    "ohlcv_hour_rows": 336,
+    "ohlcv_hour_gaps": 1,
+    "ohlcv_min_rows": 120,
+    "date": "2026-12-08"
+   },
+   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+  },
+  {
+   "symbol": "CRCL",
+   "rwa_id": "circle-internet-group",
+   "coin_id": "circle-xstock",
+   "solana_contract": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
+   "pool": {
+    "address": "GYqHjuDzTiw7i52Xv1qohDE6eJr6eSZpsrBVikGZyaFV",
+    "name": "CRCLx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "2227357.4733",
+    "vol_h24": "3192701.79994411"
+   },
+   "chains": [
+    "solana",
+    "ethereum",
+    "binance-smart-chain",
+    "arbitrum-one"
+   ],
+   "verification": {
+    "contract_match": true,
+    "reserve_usd": "2227357.4733",
+    "trades_24h_sample": 300,
+    "ohlcv_hour_rows": 336,
+    "ohlcv_hour_gaps": 0,
+    "ohlcv_min_rows": 120,
+    "date": "2026-12-08"
+   },
+   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+  },
+  {
+   "symbol": "SPY",
+   "rwa_id": "spdr-s-p-500-etf-trust",
+   "coin_id": "sp500-xstock",
+   "solana_contract": "XsoCS1TfEyfFhfvj8EtZ528L3CaKBDBRqRapnBbDF2W",
+   "pool": {
+    "address": "6truu3rZuiB9rKQg4VYC3Dt3QwV7DgwGqXrYUcrvnDDE",
+    "name": "SPYx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "1938978.5139",
+    "vol_h24": "299946.672200488"
+   },
+   "chains": [
+    "arbitrum-one",
+    "ethereum",
+    "binance-smart-chain",
+    "solana",
+    "hyperliquid",
+    "monad"
+   ],
+   "verification": {
+    "contract_match": true,
+    "reserve_usd": "1938978.5139",
+    "trades_24h_sample": 300,
+    "ohlcv_hour_rows": 336,
+    "ohlcv_hour_gaps": 2,
+    "ohlcv_min_rows": 120,
+    "date": "2026-12-08"
+   },
+   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+  },
+  {
+   "symbol": "MSFT",
+   "rwa_id": "microsoft",
+   "coin_id": "microsoft-xstock",
+   "solana_contract": "XspzcW1PRtgf6Wj92HCiZdjzKCyFekVD8P5Ueh3dRMX",
+   "pool": {
+    "address": "D6bRhQUcR9B7bPbbqgxpE17MjyUjBtr8hHQCcJoHrrv1",
+    "name": "MSFTx / USDC",
+    "dex": "raydium-clmm",
+    "reserve_usd": "335363.9",
+    "vol_h24": "129614.213003888"
+   },
+   "chains": [
+    "arbitrum-one",
+    "mantle",
+    "ethereum",
+    "binance-smart-chain",
+    "solana",
+    "the-open-network"
+   ],
+   "verification": {
+    "contract_match": true,
+    "reserve_usd": "335363.9",
+    "trades_24h_sample": 300,
+    "ohlcv_hour_rows": 336,
+    "ohlcv_hour_gaps": 0,
+    "ohlcv_min_rows": 120,
+    "date": "2026-12-08"
+   },
+   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+  }
+ ]
+}

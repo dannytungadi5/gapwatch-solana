@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""Fetch AV daily series per universe symbol (1 request each; free tier 25/day).
+Caches to data/raw/av_{SYM}.json."""
+import json, os, time, urllib.request, urllib.parse
+OUT=os.path.expanduser(os.path.expanduser('~/gapwatch-solana'))
+env=dict(l.split('=',1) for l in open(f'{OUT}/.env').read().splitlines() if '=' in l)
+KEY=env['ALPHAVANTAGE_API_KEY'].strip()
+uni=json.load(open(f'{OUT}/config/universe.json'))
+for a in uni['assets']:
+    sym=a['symbol']
+    url='https://www.alphavantage.co/query?'+urllib.parse.urlencode({
+        'function':'TIME_SERIES_DAILY','symbol':sym,'outputsize':'compact','apikey':KEY})
+    r=json.load(urllib.request.urlopen(url, timeout=40))
+    if 'Time Series (Daily)' not in r:
+        print(sym, 'ERROR', str(r)[:150]); continue
+    json.dump(r['Time Series (Daily)'], open(f'{OUT}/data/raw/av_{sym}.json','w'))
+    days=sorted(r['Time Series (Daily)'])
+    print(f'{sym}: {len(days)} days {days[0]} .. {days[-1]}')
+    time.sleep(3)
