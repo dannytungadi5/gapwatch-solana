@@ -13,7 +13,7 @@ HOLIDAYS = {
     dt.date(2025,9,1), dt.date(2025,11,27), dt.date(2025,12,25),
     # 2026
     dt.date(2026,1,1), dt.date(2026,1,19), dt.date(2026,2,16), dt.date(2026,4,3),
-    dt.date(2026,5,25), dt.date(2026,7,3), dt.date(2026,9,7), dt.date(2026,11,26),
+    dt.date(2026,5,25), dt.date(2026,6,19), dt.date(2026,7,3), dt.date(2026,9,7), dt.date(2026,11,26),
     dt.date(2026,12,25),
 }
 EARLY_CLOSES = {

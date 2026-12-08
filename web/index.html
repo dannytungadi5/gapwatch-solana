@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.devnet.solana.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>GapWatch - 24/7 tokenized stocks vs Wall Street</title>
 <meta name="description" content="Do 24/7 tokenized-stock gaps on Solana close at the next Wall Street open? GapWatch measures it, live and historically.">
 <meta property="og:title" content="GapWatch - Wall Street sleeps. These tokens don't.">
@@ -15,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<script src="vendor/chart.umd.js"></script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -49,10 +50,11 @@
     </div>
     <div class="hero-stats" id="hero-stats">
       <div><b data-k="n">&mdash;</b><span>usable gaps (n)</span></div>
-      <div><b data-k="med">&mdash;</b><span>median closure</span></div>
+      <div><b data-k="med">&mdash;</b><span>median closure ratio</span></div>
       <div><b data-k="hit">&mdash;</b><span>direction hit rate</span></div>
-      <div><b data-k="edge">&mdash;</b><span>median net edge</span></div>
+      <div><b data-k="edge">&mdash;</b><span>median gap size after cost</span></div>
     </div>
+    <div id="lc-note" class="lc-note" aria-live="polite"></div>
   </div>
   <div id="ticker" class="ticker reveal"></div>
 </section>
@@ -70,7 +72,7 @@
       <span class="ph-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h11M4 18h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
       <div class="ph-txt">
         <h2>The Board</h2>
-        <span class="panel-sub">corrected gap vs last close &middot; ranked</span>
+        <span class="panel-sub" id="board-sub">corrected gap vs last close &middot; ranked</span>
       </div>
       <span class="ph-num">01</span>
     </div>
@@ -175,7 +177,7 @@
     <div class="bell-stats" id="alert-stats"></div>
     <div class="kicker bell-log-kicker">LOG &middot; MOST RECENT FIRST</div>
     <div id="alert-list" class="bell-list timeline"></div>
-    <div class="src">Alert rule: corrected gap beyond the 0.5% threshold with pool reserve above the $50k liquidity floor. Outcomes are looked up in the backtest snapshot in this repo; alerts from sessions the backtest has not ingested yet show as awaiting evaluation. Data by CoinGecko API.</div>
+    <div class="src">Alert rule: corrected gap beyond the 0.5% threshold with pool reserve above the $50k liquidity floor. Outcomes are looked up in the backtest snapshot in this repo; alerts from sessions the backtest has not ingested yet show as awaiting evaluation. One market-wide move can fire several assets at once; the track record builds over time. Data by CoinGecko API.</div>
   </section>
 
   <section class="panel hidden" id="bell-panel">
@@ -192,7 +194,7 @@
       <div class="kicker">HOW A BELL IS NOTARIZED</div>
       <div class="bell-steps">
         <div class="bstep"><span class="bnum">1</span><b>Snapshot</b><p>At the NYSE close (16:00 ET, 13:00 early) each trading day, the pipeline writes a canonical JSON snapshot of the board.</p></div>
-        <div class="bstep"><span class="bnum">2</span><b>Hash</b><p>SHA-256 over the snapshot, plus session date, asset count, largest corrected gap and the commit ref.</p></div>
+        <div class="bstep"><span class="bnum">2</span><b>Hash</b><p>SHA-256 over the snapshot, plus session date, asset count and largest corrected gap.</p></div>
         <div class="bstep"><span class="bnum">3</span><b>Memo tx</b><p>The hash is posted as a Solana memo transaction on devnet. Anyone can recompute it from the repo and compare.</p></div>
       </div>
     </div>
@@ -201,7 +203,7 @@
 
     <div class="kicker bell-log-kicker">BELL LOG</div>
     <div id="bell-list" class="bell-list timeline"></div>
-    <div class="src">TESTNET. One memo transaction per trading day at the NYSE close (16:00 ET / 13:00 early): session date, asset count, largest corrected gap, SHA-256 of the canonical snapshot, commit ref. Snapshot lives in this repo; the memo notarizes it. A missed bell is shown as missed. <strong>verify</strong> recomputes the SHA-256 from the repo snapshot in your browser and compares it with the notarized hash &mdash; no server involved.</div>
+    <div class="src">TESTNET. One memo transaction per trading day at the NYSE close (16:00 ET / 13:00 early): session date, asset count, largest corrected gap, SHA-256 of the canonical snapshot. Snapshot lives in this repo; the memo notarizes it. A missed bell is shown as missed. <strong>verify</strong> recomputes the SHA-256 from the repo snapshot in your browser, then reads the memo transaction from public devnet RPC and compares the hashes &mdash; no server of ours involved.</div>
   </section>
 </main>
 
@@ -210,7 +212,7 @@
   <span class="sep">&middot;</span>
   <a href="https://github.com/dannytungadi5/gapwatch-solana">github.com/dannytungadi5/gapwatch-solana</a>
   <span class="sep">&middot;</span>
-  <a href="share/card-latest.png">share card (PNG)</a>
+  <a href="share/card-latest.png">share card (PNG)</a> &middot; v0.7.2
 </footer>
 
 <script src="app.js"></script>

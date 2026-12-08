@@ -6,7 +6,8 @@ let DATA=null, LIVE=null, charts=[], currentSym=null;
 
 async function boot(){
   if(location.search.indexOf('snap')>=0) document.documentElement.classList.add('snap');
-  DATA = await (await fetch('../data/backtest_results.json')).json();
+  try { DATA = await (await fetch('../data/backtest_results.json')).json(); }
+  catch(e){ document.querySelector('main').insertAdjacentHTML('afterbegin','<p class="hm-note" style="padding:20px">Data snapshot failed to load - the committed JSON files are missing or unreadable. Try a hard refresh; the repo documents how to regenerate them.</p>'); return; }
   try { LIVE = await (await fetch('../data/live.json')).json(); } catch(e){ LIVE=null; }
   renderSession(); startClock(); renderTicker(); renderSignal(); renderBoard(); renderHeatmap(); renderChips();
   renderLiveCard();
@@ -18,7 +19,7 @@ async function boot(){
 }
 
 /* ---------- live session clock (port of engine/session_calendar.py) ---------- */
-const NY_HOLIDAYS = new Set(['2025-01-01','2025-01-09','2025-01-20','2025-02-17','2025-04-18','2025-05-26','2025-06-19','2025-07-04','2025-09-01','2025-11-27','2025-12-25','2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-07-03','2026-09-07','2026-11-26','2026-12-25']);
+const NY_HOLIDAYS = new Set(['2025-01-01','2025-01-09','2025-01-20','2025-02-17','2025-04-18','2025-05-26','2025-06-19','2025-07-04','2025-09-01','2025-11-27','2025-12-25','2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-06-19','2026-07-03','2026-09-07','2026-11-26','2026-12-25']);
 const NY_EARLY = new Set(['2025-07-03','2025-11-28','2025-12-24','2026-11-27','2026-12-24']);
 function nyParts(t){
   const fmt = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,weekday:'short'});
@@ -85,7 +86,7 @@ function liveRow(sym){
     base: li && li.baseline_premium_pct!=null ? li.baseline_premium_pct/100 : null,
     alert: li ? !!li.alert : false,
     reserve: li ? li.reserve_usd : null,
-    age: li ? li.data_age_min : null
+    age: li && li.price_ts ? Math.max(0, Math.round((Date.now() - Date.parse(li.price_ts))/60000)) : null
   };
 }
 
@@ -115,6 +116,8 @@ async function renderLiveCard(){
     set('med', a.median_closure!=null ? a.median_closure.toFixed(2) : '-');
     set('hit', a.hit_rate!=null ? Math.round(a.hit_rate*100)+'%' : '-');
     set('edge', a.median_net_edge_bp!=null ? Math.round(a.median_net_edge_bp)+'bp' : '-');
+    const note = $('#lc-note');
+    if(note) note.textContent = sym + ' backtest stats \u00b7 gap size after 30bp cost = opportunity, not realized return';
   }
   try{
     const hrs = await (await fetch(`../data/raw/${sym}_hourly.json`)).json();
@@ -140,7 +143,7 @@ function drawLiveChart(sym, rows, le){
   for(let i=1;i<=3;i++){ const y=pt+i*(H-pt-pb)/4; s+=`<line x1="${pl}" y1="${y.toFixed(1)}" x2="${W-pr}" y2="${y.toFixed(1)}" stroke="#171D23" stroke-width="1"/>`; }
   if(ref!=null){
     s+=`<line x1="${pl}" y1="${Y(ref).toFixed(1)}" x2="${W-pr}" y2="${Y(ref).toFixed(1)}" stroke="#6E7B8A" stroke-width="1.2" stroke-dasharray="4 4"/>`;
-    s+=`<text x="${pl+2}" y="${(Y(ref)-6).toFixed(1)}" class="svg-label" fill="#6E7B8A">NYSE last close $${ref.toFixed(2)}</text>`;
+    s+=`<text x="${pl+2}" y="${(Y(ref)-6).toFixed(1)}" class="svg-label" fill="#6E7B8A">adj. NYSE close $${ref.toFixed(2)}</text>`;
     s+=`<line x1="${W-pr-1}" y1="${Y(ref).toFixed(1)}" x2="${W-pr-1}" y2="${Y(last.p).toFixed(1)}" stroke="#C8F542" stroke-width="1.4" stroke-dasharray="3 3"/>`;
   }
   s+=`<path d="${area}" fill="url(#lcfill)"/>`;
@@ -313,12 +316,14 @@ function renderHeatmap(){
 }
 
 function renderBoard(){
+  const ps = $('#board-sub');
+  if(ps && LIVE && LIVE.generated_at) ps.innerHTML = 'corrected gap vs last close \u00b7 ranked \u00b7 snapshot '+LIVE.generated_at.slice(11,16)+' UTC';
   const tb = $('#board tbody'); tb.innerHTML='';
   const rows = Object.keys(DATA).map(liveRow).sort((a,b)=>Math.abs(b.gap||0)-Math.abs(a.gap||0));
   for(const r of rows){
     const tr = document.createElement('tr'); tr.className='asset';
     const cls = r.gap==null? '' : (r.gap>=0?'gap-pos':'gap-neg');
-    tr.innerHTML = `<td>${r.sym}${r.alert?' <span class="badge">alert</span>':''}</td><td class="${cls}">${r.gap==null?'-':fmtPct(r.gap)}</td>`+
+    tr.innerHTML = `<td>${esc(r.sym)}${r.alert?' <span class="badge">alert</span>':''}</td><td class="${cls}">${r.gap==null?'-':fmtPct(r.gap)}</td>`+
       `<td class="sparkcell">${sparkline(r.sym)}</td>`+
       `<td>${r.raw==null?'-':fmtPct(r.raw)}</td><td>${r.base==null?'-':fmtPct(r.base)}</td>`+
       `<td>${r.reserve==null?'-':fmtUsd(r.reserve)}</td><td>${r.age==null?'-':r.age+'m'}</td>`;
@@ -366,11 +371,11 @@ function renderAsset(sym){
   const kv = $('#kvs');
   kv.innerHTML =
     `<div><b data-n="${a.n_usable}"></b><span>usable events (n)</span></div>`+
-    `<div><b data-n="${a.median_closure}"></b><span>median closure</span></div>`+
+    `<div><b data-n="${a.median_closure}"></b><span>median closure ratio</span></div>`+
     `<div><b>${a.ci_median_closure?a.ci_median_closure.map(x=>x.toFixed(2)).join(' - '):'-'}</b><span>95% CI (bootstrap)</span></div>`+
     `<div><b data-n="${a.hit_rate!=null?a.hit_rate*100:null}"></b><span>direction hit rate</span></div>`+
     `<div><b>${a.ci_hit_rate?a.ci_hit_rate.map(x=>(x*100).toFixed(0)+'%').join(' - '):'-'}</b><span>CI hit rate</span></div>`+
-    `<div><b data-n="${a.median_net_edge_bp}"></b><span>median net edge after 30bp cost</span></div>`+
+    `<div><b data-n="${a.median_net_edge_bp}"></b><span>median gap size after 30bp cost</span></div>`+
     `<div><b>${a.n_tradable}/${a.n_usable}</b><span>tradable events</span></div>`;
   const bs = kv.querySelectorAll('b[data-n]');
   countUp(bs[0], a.n_usable, v=>Math.round(v));
@@ -419,12 +424,14 @@ function renderVenues(sym){
   for(const p of v.pools){
     const share = tot? (p.vol_h24||0)/tot : 0;
     const tr=document.createElement('tr');
-    tr.innerHTML = `<td>${p.name}</td><td>${p.dex}</td><td>${fmtUsd(p.reserve_usd||0)}</td><td>${fmtUsd(p.vol_h24||0)}</td><td>${((p.vol_share!=null?p.vol_share:share)*100).toFixed(0)}%</td>`+
+    tr.innerHTML = `<td>${esc(p.name)}</td><td>${esc(p.dex)}</td><td>${fmtUsd(p.reserve_usd||0)}</td><td>${fmtUsd(p.vol_h24||0)}</td><td>${((p.vol_share!=null?p.vol_share:share)*100).toFixed(0)}%</td>`+
       `<td>${p.selected?'<b style="color:var(--lime)">selected</b>':''} ${v.single_point_of_failure && p.selected?'<span class="badge warn">single point of failure</span>':''}</td>`;
     tb.appendChild(tr);
   }
   $('#venue-note').textContent = `Selected pool = highest reserve above $50k floor with recent trades. Mapping confidence: ${v.confidence}. Volume = visible onchain volume, not executable depth.`;
 }
+
+function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 function canon(v){
   if(Array.isArray(v)) return '['+v.map(canon).join(',')+']';
@@ -432,16 +439,59 @@ function canon(v){
   return JSON.stringify(v);
 }
 
+const B58 = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz';
+function b58decode(str){
+  let bytes = [0];
+  for(const ch of str){
+    let carry = B58.indexOf(ch); if(carry < 0) throw new Error('bad base58');
+    for(let i=0;i<bytes.length;i++){ carry += bytes[i]*58; bytes[i] = carry & 255; carry >>= 8; }
+    while(carry){ bytes.push(carry & 255); carry >>= 8; }
+  }
+  for(const ch of str){ if(ch==='1') bytes.push(0); else break; }
+  return new Uint8Array(bytes.reverse());
+}
+async function readMemoHash(txSig){
+  const res = await fetch('https://api.devnet.solana.com', {method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({jsonrpc:'2.0', id:1, method:'getTransaction',
+      params:[txSig, {encoding:'json', maxSupportedTransactionVersion:0, commitment:'confirmed'}]})});
+  const j = await res.json();
+  const r = j.result || {};
+  for(const line of ((r.meta||{}).logMessages || [])){
+    const m = String(line).match(/sha256=([0-9a-f]{64})/);
+    if(m) return m[1];
+  }
+  const msg = (r.transaction||{}).message || {};
+  const keys = msg.accountKeys || [];
+  for(const ix of (msg.instructions || [])){
+    const pid = ix.programId || keys[ix.programIdIndex];
+    if(typeof ix.data === 'string' && String(pid||'').startsWith('Memo')){
+      const m = new TextDecoder().decode(b58decode(ix.data)).match(/sha256=([0-9a-f]{64})/);
+      if(m) return m[1];
+    }
+  }
+  return null;
+}
 async function verifyBell(date, el){
   el.textContent = 'verifying...'; el.className = 'al-out warn';
   try{
     const snap = await (await fetch('../data/bell/'+date+'.json')).json();
-    const claimed = snap.sha256;
     const body = {...snap}; delete body.sha256;
     const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canon(body)));
     const got = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
-    if(got === claimed){ el.textContent = 'verified on-device: sha256 matches the memo'; el.className = 'al-out close'; }
-    else { el.textContent = 'MISMATCH: recomputed hash differs'; el.className = 'al-out miss'; }
+    if(got !== snap.sha256){ el.textContent = 'MISMATCH: recomputed hash differs from the snapshot file'; el.className = 'al-out miss'; return; }
+    const bells = await (await fetch('../data/bells.json')).json();
+    const entry = [...bells].reverse().find(x=>x.date===date && !x.superseded) || [...bells].reverse().find(x=>x.date===date);
+    if(!entry || entry.hash !== got){ el.textContent = 'MISMATCH: hash not in bells.json log'; el.className = 'al-out miss'; return; }
+    const sig = (entry.explorer||'').match(/\/tx\/([1-9A-HJ-NP-Za-km-z]+)/);
+    if(sig){
+      try{
+        const onchain = await readMemoHash(sig[1]);
+        if(onchain === got){ el.textContent = 'verified on-device: sha256 matches the on-chain memo (devnet)'; el.className = 'al-out close'; return; }
+        if(onchain){ el.textContent = 'MISMATCH: on-chain memo carries a different hash'; el.className = 'al-out miss'; return; }
+      }catch(e){ /* RPC unreachable: fall through to repo-log result */ }
+    }
+    el.textContent = 'verified on-device: sha256 matches the bell log (chain read unavailable)'; el.className = 'al-out close';
   }catch(e){ el.textContent = 'snapshot not available to verify'; el.className = 'al-out warn'; }
 }
 
@@ -458,9 +508,11 @@ function renderBell(){
     el.innerHTML = b.map(x=>
       `<div class="bell-item${x.missed?' missed':''}"><span class="date">${x.date}</span>`+
       `${x.missed?'<span class="badge warn">missed</span>':'<span class="badge">memo</span>'}`+
+      `${x.misfire?'<span class="badge warn">misfire - empty snapshot bug</span>':''}`+
+      `${x.superseded?'<span class="badge warn">superseded</span>':''}`+
       `${x.explorer?`<a href="${x.explorer}">explorer</a>`:''}`+
       `<span class="hash">hash ${x.hash?x.hash.slice(0,12)+'...':''}</span>`+
-      `${x.missed?'':`<button class="vbtn" data-date="${x.date}">verify</button><span class="al-out" id="vres-${x.date}"></span>`}</div>`
+      `${(x.missed||x.misfire)?'':`<button class="vbtn" data-date="${x.date}">verify</button><span class="al-out" id="vres-${x.date}"></span>`}</div>`
     ).join('') || '<p class="hm-note">No bells yet.</p>';
     el.querySelectorAll('.vbtn').forEach(btn=>{
       btn.onclick = ()=>verifyBell(btn.dataset.date, $('#vres-'+btn.dataset.date));
@@ -484,7 +536,7 @@ function showTab(t){
   if(t==='asset' && !currentSym){ const first=Object.keys(DATA)[0]; if(first) renderAsset(first); }
   try{ history.replaceState(null,'','#'+t); }catch(e){}
   const still = location.search.indexOf('snap')>=0 || matchMedia('(prefers-reduced-motion: reduce)').matches;
-  window.scrollTo({top:0, behavior: still ? 'auto' : 'smooth'});
+  window.scrollTo({top:0, behavior: still ? 'instant' : 'smooth'});
 }
 
 function observeReveals(){

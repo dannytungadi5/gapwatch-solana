@@ -10,14 +10,14 @@ def _load_key():
         return open(sys.argv[1]).read().strip()
     if os.environ.get('COINGECKO_API_KEY'):
         return os.environ['COINGECKO_API_KEY'].strip()
-    env_path = os.path.expanduser('~/gapwatch-solana/.env')
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env')
     if os.path.exists(env_path):
         for l in open(env_path):
             if l.startswith('COINGECKO_API_KEY='):
                 return l.split('=', 1)[1].strip()
     raise SystemExit('Set COINGECKO_API_KEY in .env (see .env.example)')
 KEY=_load_key()
-OUT = os.path.expanduser('~/gapwatch-solana')
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def get(path, params=None, retries=2):
     url = BASE + path
@@ -65,7 +65,7 @@ print('matched:', {k: v['id'] for k, v in picked.items()})
 for sym, asset in picked.items():
     rid = asset['id']
     row = {'asset': sym, 'rwa_id': rid, 'checks': {}, 'status': 'FAIL'}
-    row['checks']['1_in_list_and_markets'] = (rid in market_ids) or True  # list hit primary; markets set may be stock-only
+    row['checks']['1_in_markets_set'] = rid in market_ids  # informational: the markets set may be stock-only; the RWA list hit is the primary signal
     # Step 3a: tickers -> coin_id
     tk = get(f'/rwas/{rid}/tickers')
     tickers = tk.get('tickers', []) if isinstance(tk, dict) else []

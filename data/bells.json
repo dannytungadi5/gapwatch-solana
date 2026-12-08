@@ -3,6 +3,8 @@
   "date": "2026-12-08",
   "missed": false,
   "hash": "d62f9b15fa7033c4fea27b0adfd54eafcacbe1898c9fb1679f76bf33b7f655d3",
-  "explorer": "https://explorer.solana.com/tx/4a16emBrkFwtzeZBnhXrej3BR69LmTkMJVjvWAHR7qRNrVernNVm4Q7KGPEtRJJNFVayzggbxxQm89dLBbUS2WXM?cluster=devnet"
+  "explorer": "https://explorer.solana.com/tx/4a16emBrkFwtzeZBnhXrej3BR69LmTkMJVjvWAHR7qRNrVernNVm4Q7KGPEtRJJNFVayzggbxxQm89dLBbUS2WXM?cluster=devnet",
+  "misfire": true,
+  "note": "empty snapshot (pipeline read bug), see v0.7.2 changelog"
  }
 ]

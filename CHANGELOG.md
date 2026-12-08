@@ -1,5 +1,41 @@
 # Changelog
 
+## [0.7.2] - 2026-12-08 (night)
+
+External review pass (two independent code reviewers). 20 findings verified against
+code and data, all fixed.
+
+### Fixed
+- closing_bell.py: snapshot built from live data (gaps are live-vs-close); builder
+  injectable for tests; dedupe/superseded flags in bells.json; 2026-12-08 entry
+  marked misfire (empty-snapshot bug) with an on-site note
+- data_gate.py: removed `or True` so the staleness gate actually gates
+- update_live.py: --set open computed from the current time; fetch_venues.py merges
+  into live.json (read-modify-write) instead of clobbering
+- session_calendar.py: 2026-06-19 (Juneteenth) added (Python and JS calendars)
+- Bell verify: recomputes SHA-256, checks the bells.json log, and reads the
+  on-chain memo via public devnet RPC from the browser; commit ref removed from
+  bell copy (irrelevant to the hash)
+- boot() wrapped in try/catch with an error banner; price age measured from
+  price_ts, not the candle bucket; scroll 'instant' for reduced-motion/snapshot
+- XSS hardening: esc() applied to venue table rows and dynamic symbol values
+
+### Changed
+- Tiles relabeled: "median closure ratio", "median gap size after cost"; hero note
+  ties gap-after-cost to backtest stats (opportunity, not realized return);
+  README limits section now states the simplified realized model has a negative
+  median in the current window
+- Evidence section: "why the number is plausible" + "where it can go wrong"
+- Chart: dashed level labeled "adj. NYSE close"; board subtitle shows snapshot UTC
+- Alert note now says the log is market-wide; bell entry for 2026-12-08 shows a
+  misfire badge; Alpha Vantage named in README (with terms note)
+- Chart.js vendored (web/vendor/) + CSP meta tag - no CDN dependency
+- Mobile: sticky-tab scroll-margin, table scroll hint, NYSE pill wraps
+- Scripts derive the repo root from their own path; .gitignore excludes keypairs
+
+### Added
+- tests/test_closing_bell.py (3 tests); 13/13 pass
+
 ## [0.7.1] - 2026-12-08
 ### Fixed
 - Tab router: a smooth scrollTo left a blank page when the URL hash was #board under reduced-motion/headless browsers; scrolling is now instant for reduced-motion users and smooth otherwise.

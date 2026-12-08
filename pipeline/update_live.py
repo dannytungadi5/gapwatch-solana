@@ -3,8 +3,8 @@
 baseline premium, venue volume shares + SPOF badge. Same math as the backtest.
 Usage: update_live.py KEYFILE  (2 API calls per asset)"""
 import json, math, os, sys, time, urllib.request, urllib.parse, datetime as dt
-sys.path.insert(0, os.path.expanduser('~/gapwatch-solana'))
-from engine.session_calendar import status as sess_status, session_bounds, NY
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from engine.session_calendar import status as sess_status, session_bounds, is_open, NY
 from engine.backtest import median, _at_or_before, _mult_lookup
 
 BASE = 'https://pro-api.coingecko.com/api/v3'
@@ -14,7 +14,7 @@ def _load_key():
         return open(sys.argv[1]).read().strip()
     if os.environ.get('COINGECKO_API_KEY'):
         return os.environ['COINGECKO_API_KEY'].strip()
-    env_path = os.path.expanduser('~/gapwatch-solana/.env')
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env')
     if os.path.exists(env_path):
         for l in open(env_path):
             if l.startswith('COINGECKO_API_KEY='):
@@ -42,7 +42,7 @@ def ohlcv(pool, res, limit):
 now = dt.datetime.now(dt.timezone.utc)
 live = json.load(open(f'{OUT}/data/live.json')) if os.path.exists(f'{OUT}/data/live.json') else {}
 live['generated_at'] = now.isoformat()
-live['session'] = {'status': sess_status(now), 'open': sess_status(now) == 'open'}
+live['session'] = {'status': sess_status(now), 'open': is_open(now)}
 live.setdefault('assets', {})
 
 for a in uni['assets']:

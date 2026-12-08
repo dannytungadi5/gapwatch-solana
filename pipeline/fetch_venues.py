@@ -2,7 +2,7 @@
 """Build data/live.json: session status, per-asset venue panel (pools, shares,
 selected pool, confidence), latest reserve + data age. Usage: fetch_venues.py KEYFILE"""
 import json, sys, time, urllib.request, urllib.parse, os, datetime as dt
-sys.path.insert(0, os.path.expanduser('~/gapwatch-solana'))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from engine.session_calendar import status, is_open
 BASE='https://pro-api.coingecko.com/api/v3'
 def _load_key():
@@ -11,7 +11,7 @@ def _load_key():
         return open(sys.argv[1]).read().strip()
     if os.environ.get('COINGECKO_API_KEY'):
         return os.environ['COINGECKO_API_KEY'].strip()
-    env_path = os.path.expanduser('~/gapwatch-solana/.env')
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env')
     if os.path.exists(env_path):
         for l in open(env_path):
             if l.startswith('COINGECKO_API_KEY='):
@@ -31,8 +31,11 @@ def get(path, params=None, retries=3):
             if a==retries-1: raise
             time.sleep(3*(a+1))
 now=dt.datetime.now(dt.timezone.utc)
-live={'generated_at':now.isoformat(),
-      'session':{'status':status(now),'open':is_open(now)},'assets':{},'venues':{}}
+live_path=f'{OUT}/data/live.json'
+live=json.load(open(live_path)) if os.path.exists(live_path) else {'assets':{}}
+live['generated_at']=now.isoformat()
+live['session']={'status':status(now),'open':is_open(now)}
+live['venues']={}
 for a in uni['assets']:
     sym=a['symbol']; contract=a['solana_contract']; sel=a['pool']['address']
     r=get(f'/onchain/networks/solana/tokens/{contract}/pools')
@@ -51,5 +54,5 @@ for a in uni['assets']:
     live['assets'][sym]={'reserve_usd':rows[0]['reserve_usd'] if rows else None,'data_age_min':age_min}
     live['venues'][sym]={'pools':rows[:6],'confidence':'ticker+contract match, trades verified'}
     time.sleep(0.3)
-json.dump(live, open(f'{OUT}/data/live.json','w'), indent=1)
+json.dump(live, open(live_path,'w'), indent=1)
 print('live.json written;', now.strftime('%H:%M UTC'), 'session:', live['session'])

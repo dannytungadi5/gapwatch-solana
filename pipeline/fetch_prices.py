@@ -9,7 +9,7 @@ def _load_key():
         return open(sys.argv[1]).read().strip()
     if os.environ.get('COINGECKO_API_KEY'):
         return os.environ['COINGECKO_API_KEY'].strip()
-    env_path = os.path.expanduser('~/gapwatch-solana/.env')
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.env')
     if os.path.exists(env_path):
         for l in open(env_path):
             if l.startswith('COINGECKO_API_KEY='):

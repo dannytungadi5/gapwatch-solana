@@ -13,19 +13,20 @@ KEYPAIR_JSON: path to a Solana keypair JSON array file (kept outside this repo).
 """
 import hashlib, json, os, sys, datetime as dt
 
-OUT = os.path.expanduser('~/gapwatch-solana')
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEVNET_RPC = 'https://api.devnet.solana.com'
 MEMO_PROGRAM = 'MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr'
 
 
-def build_snapshot(now=None):
+def build_snapshot(now=None, uni=None, live=None):
     now = now or dt.datetime.now(dt.timezone.utc)
-    uni = json.load(open(f'{OUT}/config/universe.json'))
-    live = json.load(open(f'{OUT}/data/live.json'))
+    uni = uni or json.load(open(f'{OUT}/config/universe.json'))
+    live = live or json.load(open(f'{OUT}/data/live.json'))
     assets = uni['assets']
+    live_assets = live.get('assets', {})
     gaps = []
     for a in assets:
-        g = (live.get(a['symbol']) or {}).get('corrected_gap_pct')
+        g = (live_assets.get(a['symbol']) or {}).get('corrected_gap_pct')
         if g is not None:
             gaps.append({'symbol': a['symbol'], 'corrected_gap_pct': g})
     largest = max(gaps, key=lambda x: abs(x['corrected_gap_pct'])) if gaps else None
@@ -88,6 +89,10 @@ if __name__ == '__main__':
         url = f'https://explorer.solana.com/tx/{sig}?cluster=devnet'
         bells_path = f'{OUT}/data/bells.json'
         bells = json.load(open(bells_path)) if os.path.exists(bells_path) else []
+        # one bell per session date: a resend supersedes earlier entries for the date
+        for b in bells:
+            if b.get('date') == snap['session_date_utc'] and not b.get('superseded'):
+                b['superseded'] = True
         bells.append({'date': snap['session_date_utc'], 'missed': False,
                       'hash': snap['sha256'], 'explorer': url})
         json.dump(bells, open(bells_path, 'w'), indent=1)

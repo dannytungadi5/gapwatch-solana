@@ -4,7 +4,7 @@ its hourly token price path between the NYSE close and the next open.
 Reads only repo data (backtest_results.json + raw hourly caches). No API calls."""
 import json, os, datetime as dt
 
-OUT = os.path.expanduser('~/gapwatch-solana')
+OUT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 bt = json.load(open(f'{OUT}/data/backtest_results.json'))
 out = {}
 for sym, r in bt.items():

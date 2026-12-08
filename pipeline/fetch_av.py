@@ -2,7 +2,7 @@
 """Fetch AV daily series per universe symbol (1 request each; free tier 25/day).
 Caches to data/raw/av_{SYM}.json."""
 import json, os, time, urllib.request, urllib.parse
-OUT=os.path.expanduser(os.path.expanduser('~/gapwatch-solana'))
+OUT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 env=dict(l.split('=',1) for l in open(f'{OUT}/.env').read().splitlines() if '=' in l)
 KEY=env['ALPHAVANTAGE_API_KEY'].strip()
 uni=json.load(open(f'{OUT}/config/universe.json'))
