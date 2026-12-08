@@ -49,7 +49,6 @@ function tickSession(){
     for(let i=0;i<12;i++){
       const d = new Date(day);
       const ds = d.toISOString().slice(0,10);
-      const wd = nyParts(d).wd;
       const bb = nyBounds(ds, ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]);
       if(bb && bb[0]>now){ target=bb[0]; break; }
       day += 86400000;
@@ -366,7 +365,7 @@ function renderAsset(sym){
     `<span class="verdict ${closed?'close':'miss'}">Last event (${last.type}, gap ${fmtPct(last.gap)}): ${closed?'CLOSED':'DID NOT CLOSE'} at next open (ratio ${last.closure_ratio.toFixed(2)})</span>` : '';
   const kv = $('#kvs');
   kv.innerHTML =
-    `<div><b data-n="${a.n_usable}"></b><span>events (n)</span></div>`+
+    `<div><b data-n="${a.n_usable}"></b><span>usable events (n)</span></div>`+
     `<div><b data-n="${a.median_closure}"></b><span>median closure</span></div>`+
     `<div><b>${a.ci_median_closure?a.ci_median_closure.map(x=>x.toFixed(2)).join(' - '):'-'}</b><span>95% CI (bootstrap)</span></div>`+
     `<div><b data-n="${a.hit_rate!=null?a.hit_rate*100:null}"></b><span>direction hit rate</span></div>`+
@@ -484,7 +483,8 @@ function showTab(t){
   if(t==='alerts') renderAlerts();
   if(t==='asset' && !currentSym){ const first=Object.keys(DATA)[0]; if(first) renderAsset(first); }
   try{ history.replaceState(null,'','#'+t); }catch(e){}
-  window.scrollTo({top:0, behavior:'smooth'});
+  const still = location.search.indexOf('snap')>=0 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:0, behavior: still ? 'auto' : 'smooth'});
 }
 
 function observeReveals(){

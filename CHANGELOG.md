@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1] - 2026-12-08
+### Fixed
+- Tab router: a smooth scrollTo left a blank page when the URL hash was #board under reduced-motion/headless browsers; scrolling is now instant for reduced-motion users and smooth otherwise.
+- Honest stat labels: hero and Evidence tiles said "gaps measured" / "events (n)" while showing the usable-event count (n_usable); labels now read "usable gaps (n)" / "usable events (n)".
+### Changed
+- New brand mark (Session Ring, picked by the project owner): lime ring = the 24/7 token, gray arc = NYSE hours, the missing arc is the gap. Applied to favicon, top bar and share card.
+
 ## [0.7.0] - 2026-12-08
 ### Added
 - Full web redesign (new layout, brand identity, dot-grid texture, custom icons, motion):
