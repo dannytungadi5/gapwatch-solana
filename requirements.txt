@@ -1,0 +1,4 @@
+# Runtime uses Python 3.10+ stdlib only for the data pipeline.
+# Closing Bell sender (pipeline/closing_bell.py send) additionally needs:
+solana==0.38.*
+solders==0.27.*

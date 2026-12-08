@@ -40,12 +40,13 @@ Wall Street open/close prices come from a free reference API (100-day daily seri
 
 ```bash
 cp .env.example .env   # add your CoinGecko API key (and reference-data key)
-pip install -r requirements.txt  # stdlib only today; file kept for future deps
-python pipeline/data_gate.py /path/to/keyfile   # verify the universe end-to-end
-python pipeline/fetch_prices.py /path/to/keyfile
+pip install -r requirements.txt  # pipeline is stdlib-only; solana/solders only for the bell sender
+python pipeline/data_gate.py      # verify the universe end-to-end
+python pipeline/fetch_prices.py
 python pipeline/fetch_av.py
 python pipeline/run_backtest.py
-python pipeline/fetch_venues.py /path/to/keyfile
+python pipeline/fetch_venues.py
+python pipeline/update_live.py
 # serve web/ + data/ with any static server, e.g.: python -m http.server -d .
 ```
 

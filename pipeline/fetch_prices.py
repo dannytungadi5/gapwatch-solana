@@ -3,7 +3,19 @@
 Caches raw candles to data/raw/{SYM}_hourly.json. Usage: fetch_prices.py KEYFILE"""
 import json, sys, time, urllib.request, urllib.parse, os, datetime as dt
 BASE='https://pro-api.coingecko.com/api/v3'
-KEY=open(sys.argv[1]).read().strip()
+def _load_key():
+    import os, sys
+    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
+        return open(sys.argv[1]).read().strip()
+    if os.environ.get('COINGECKO_API_KEY'):
+        return os.environ['COINGECKO_API_KEY'].strip()
+    env_path = os.path.expanduser('~/gapwatch-solana/.env')
+    if os.path.exists(env_path):
+        for l in open(env_path):
+            if l.startswith('COINGECKO_API_KEY='):
+                return l.split('=', 1)[1].strip()
+    raise SystemExit('Set COINGECKO_API_KEY in .env (see .env.example)')
+KEY=_load_key()
 OUT=os.path.expanduser('~/gapwatch-solana')
 uni=json.load(open(f'{OUT}/config/universe.json'))
 def get(path, params=None, retries=3):
