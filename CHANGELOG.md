@@ -8,3 +8,11 @@
 - Fetchers: pool hourly OHLCV (paged), reference daily closes (compact), venue panel snapshot.
 - Web UI: Gap Board, asset detail (verdict, stats, timeline, categories, venue panel), Closing Bell tab.
 - First full backtest results (Jul-Dec 2026 window).
+
+## [0.2.0] - 2026-12-08
+### Added
+- Issuer multipliers verified against the official xStocks API (current + full history per asset, cached in data/raw/mult_history_*.json). Backtest engine applies the per-event multiplier at close (pre-first-node uses earliest previousMultiplier).
+- Minute-precision pass: minute OHLCV fetched around every event's t_pre (1h before next open); backtest uses the minute candle when within 30 min of t_pre, hourly fallback otherwise.
+- README: product overview, CoinGecko API usage, Solana usage, setup, honest limits.
+### Changed
+- Backtest results re-run with multipliers + minute-precision t_pre. Conclusion unchanged: NVDA/TSLA/CRCL show weekend gaps closing at the next open; SPY/MSFT do not clear costs.

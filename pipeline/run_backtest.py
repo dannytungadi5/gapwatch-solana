@@ -13,7 +13,12 @@ for a in uni['assets']:
     av={dt.date.fromisoformat(d): {'open': float(v['1. open']), 'close': float(v['4. close'])}
         for d,v in av_raw.items()}
     start=min(av); end=max(av)
-    r=run_backtest(hourly, [], av, start, end)
+    mh=json.load(open(f"{OUT}/data/raw/mult_history_{a['xstock_symbol']}.json"))
+    mn = {}
+    mnpath = f'{OUT}/data/raw/{sym}_minutes.json'
+    if os.path.exists(mnpath):
+        mn = json.load(open(mnpath))
+    r=run_backtest(hourly, mn, av, start, end, mult_history=mh.get('nodes', []))
     agg=r['agg']
     results[sym]=r
     print(f"== {sym}: n={agg.get('n_events')} usable={agg.get('n_usable')}")

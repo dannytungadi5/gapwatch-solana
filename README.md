@@ -1,0 +1,68 @@
+# GapWatch
+
+Do 24/7 tokenized-stock gaps on Solana close at the next Wall Street open? GapWatch measures it, live and historically, instead of guessing.
+
+Tokenized stocks (xStocks) trade around the clock on Solana DEXs. Wall Street does not. When the NYSE is closed, the token price drifts away from the last close. Trackers show that gap. GapWatch answers the only question that matters: **has this kind of gap actually been closing at the next open, for this asset, after costs?**
+
+## What it does
+
+- **Gap Closure Backtest (flagship).** Per asset: every session close -> next open event, the corrected gap (raw gap minus the asset's own median premium at close over the prior 20 sessions), and the signed closure ratio at the next open. Results show n, closure categories (undershoot / matched / overshoot / opposite), 95% bootstrap confidence intervals, weekend vs overnight vs holiday buckets kept strictly separate, and net edge after a configurable cost haircut. If the history does not support trading the gap, GapWatch says so.
+- **Gap Board (live).** Universe ranked by current corrected gap, with raw gap and baseline premium shown side by side, session status, pool liquidity, and data age. A token sitting at its usual premium does not alert.
+- **Venue panel.** Per asset: the Solana pools behind the price, volume share per pool, the selected pool and the rule that picked it, and a single-point-of-failure badge when one pool carries the whole venue.
+- **Closing Bell (optional, Solana devnet).** One memo transaction per trading day at the NYSE close (16:00 ET, 13:00 ET on early closes): session date, asset count, largest corrected gap, SHA-256 of the canonical snapshot. The snapshot lives in this repo; the memo notarizes it. Labeled testnet everywhere.
+
+Universe: NVDA, TSLA, CRCL, SPY, MSFT (xStocks on Solana, selected by an automated data gate: contract-verified pools, reserve >= $50k, recent trades, clean hourly OHLCV).
+
+## How CoinGecko API is used
+
+CoinGecko API data is the core of the product:
+
+- `/rwas/list`, `/rwas/markets` - candidate tokenized stocks/ETFs.
+- `/rwas/{id}/tickers` - resolve each RWA to its token (`coin_id`).
+- `/coins/{id}` - `platforms` gives the verified Solana contract address.
+- `/onchain/networks/solana/tokens/{contract}/pools` - pool discovery for the venue panel and pool selection.
+- `/onchain/networks/solana/pools/{pool}/ohlcv/hour` and `/ohlcv/minute` - 24/7 token price history, the input to every gap measurement.
+- `/onchain/networks/solana/pools/{pool}/trades` - recent trades (tx hashes) as pool-liveness proof.
+
+## How Solana is used
+
+- All 24/7 price, pool and trade data above is Solana onchain data (via CoinGecko's onchain API).
+- Pool selection is contract-address verified against `/coins/{id}.platforms.solana` - prices from different pools or issuers are never mixed.
+- Closing Bell writes one signed memo transaction per trading day to Solana **devnet** from a dedicated devnet wallet (faucet SOL only; the private key never leaves its owner's private storage).
+
+## Reference data
+
+Wall Street open/close prices come from a free reference API (100-day daily series, cached in-repo, refreshed in one batch per day). It is used only as the session close/open reference; everything 24/7 is CoinGecko onchain data.
+
+## Setup
+
+```bash
+cp .env.example .env   # add your CoinGecko API key (and reference-data key)
+pip install -r requirements.txt  # stdlib only today; file kept for future deps
+python pipeline/data_gate.py /path/to/keyfile   # verify the universe end-to-end
+python pipeline/fetch_prices.py /path/to/keyfile
+python pipeline/fetch_av.py
+python pipeline/run_backtest.py
+python pipeline/fetch_venues.py /path/to/keyfile
+# serve web/ + data/ with any static server, e.g.: python -m http.server -d .
+```
+
+`data/backtest_results.json` and `data/live.json` are committed snapshots with source + fetch date, so the demo works offline.
+
+## Repo layout
+
+- `pipeline/` - data gate, fetchers, backtest runner, venue snapshot
+- `engine/` - session calendar (NYSE, DST-safe), backtest math (unit-tested closure categories)
+- `web/` - static frontend (Gap Board, asset detail, venue panel, Closing Bell)
+- `config/universe.json` - verified universe: contracts, pools, reserves, issuer multipliers (verified against the issuer's official API)
+- `data/` - raw caches + computed results (snapshots)
+
+## Honest limits
+
+- n is small per asset (tens of weekend events since token launch); CIs are shown next to every rate, and overnight/weekend/holiday are never mixed.
+- Hourly candles for the pre-open price in v0.1 (minute-precision pass planned).
+- Reference daily series covers ~100 days on the free tier.
+- Issuer multipliers (corporate actions) are applied per event from the issuer's official multiplier history.
+- This is measurement, not advice: no order execution, no signals, no price predictions.
+
+Built from 1 Dec 2026 for the Superteam x CoinGecko Long Tail hackathon, Trading & Financial Markets track. Data by CoinGecko API.

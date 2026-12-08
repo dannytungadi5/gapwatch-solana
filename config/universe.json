@@ -36,9 +36,13 @@
     "ohlcv_hour_rows": 336,
     "ohlcv_hour_gaps": 0,
     "ohlcv_min_rows": 120,
-    "date": "2026-12-08"
+    "date": "2026-12-08",
+    "issuer_multiplier": "verified via official xStocks API (1.0 at launch, steps on corporate actions); history in data/raw/mult_history_NVDAx.json"
    },
-   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+   "issuer_multiplier": 1.0028200945446666,
+   "xstock_symbol": "NVDAx",
+   "multiplier_source": "https://api.xstocks.fi/api/v2/public/assets/NVDAx/multiplier?network=Solana",
+   "multiplier_verified": "2026-12-08"
   },
   {
    "symbol": "TSLA",
@@ -67,9 +71,13 @@
     "ohlcv_hour_rows": 336,
     "ohlcv_hour_gaps": 1,
     "ohlcv_min_rows": 120,
-    "date": "2026-12-08"
+    "date": "2026-12-08",
+    "issuer_multiplier": "verified via official xStocks API (1.0 at launch, steps on corporate actions); history in data/raw/mult_history_TSLAx.json"
    },
-   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+   "issuer_multiplier": 1.0,
+   "xstock_symbol": "TSLAx",
+   "multiplier_source": "https://api.xstocks.fi/api/v2/public/assets/TSLAx/multiplier?network=Solana",
+   "multiplier_verified": "2026-12-08"
   },
   {
    "symbol": "CRCL",
@@ -96,9 +104,13 @@
     "ohlcv_hour_rows": 336,
     "ohlcv_hour_gaps": 0,
     "ohlcv_min_rows": 120,
-    "date": "2026-12-08"
+    "date": "2026-12-08",
+    "issuer_multiplier": "verified via official xStocks API (1.0 at launch, steps on corporate actions); history in data/raw/mult_history_CRCLx.json"
    },
-   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+   "issuer_multiplier": 1.0,
+   "xstock_symbol": "CRCLx",
+   "multiplier_source": "https://api.xstocks.fi/api/v2/public/assets/CRCLx/multiplier?network=Solana",
+   "multiplier_verified": "2026-12-08"
   },
   {
    "symbol": "SPY",
@@ -127,9 +139,13 @@
     "ohlcv_hour_rows": 336,
     "ohlcv_hour_gaps": 2,
     "ohlcv_min_rows": 120,
-    "date": "2026-12-08"
+    "date": "2026-12-08",
+    "issuer_multiplier": "verified via official xStocks API (1.0 at launch, steps on corporate actions); history in data/raw/mult_history_SPYx.json"
    },
-   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+   "issuer_multiplier": 1.007474126658766,
+   "xstock_symbol": "SPYx",
+   "multiplier_source": "https://api.xstocks.fi/api/v2/public/assets/SPYx/multiplier?network=Solana",
+   "multiplier_verified": "2026-12-08"
   },
   {
    "symbol": "MSFT",
@@ -158,9 +174,13 @@
     "ohlcv_hour_rows": 336,
     "ohlcv_hour_gaps": 0,
     "ohlcv_min_rows": 120,
-    "date": "2026-12-08"
+    "date": "2026-12-08",
+    "issuer_multiplier": "verified via official xStocks API (1.0 at launch, steps on corporate actions); history in data/raw/mult_history_MSFTx.json"
    },
-   "issuer_multiplier": "PENDING issuer docs (xStocks tokens are 1:1)"
+   "issuer_multiplier": 1.0072609810787718,
+   "xstock_symbol": "MSFTx",
+   "multiplier_source": "https://api.xstocks.fi/api/v2/public/assets/MSFTx/multiplier?network=Solana",
+   "multiplier_verified": "2026-12-08"
   }
  ]
 }

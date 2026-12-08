@@ -35,9 +35,23 @@ def median(xs):
     if n == 0: return None
     return xs[n//2] if n % 2 else (xs[n//2-1]+xs[n//2]) / 2
 
-def run_backtest(hourly, minute, av_daily, start, end, m=1.0, cost_bp=30.0):
+def _mult_lookup(history):
+    """history: [{'activationDateTime': iso, 'multiplier': m, 'previousMultiplier': pm}] -> fn(ts)->m in effect."""
+    import datetime as _dt
+    pts = sorted((int(_dt.datetime.fromisoformat(h['activationDateTime'].replace('Z','+00:00')).timestamp()), float(h['multiplier'])) for h in history)
+    base = float(history[0]['previousMultiplier']) if history else 1.0
+    def at(ts):
+        m = base
+        for act, mm in pts:
+            if act <= ts: m = mm
+            else: break
+        return m
+    return at
+
+def run_backtest(hourly, minute, av_daily, start, end, m=1.0, cost_bp=30.0, mult_history=None):
     """hourly/minute: [(epoch,o,h,l,c)]; av_daily: {date: {open, close}} keyed by session date.
     Returns events + aggregates per spec."""
+    m_at = _mult_lookup(mult_history) if mult_history else (lambda ts: m)
     h = sorted([(c[0], c[4]) for c in hourly])
     mi = sorted([(c[0], c[4]) for c in minute]) if minute else []
     events = []
@@ -47,7 +61,12 @@ def run_backtest(hourly, minute, av_daily, start, end, m=1.0, cost_bp=30.0):
         open_next = av_daily.get(open_dt.astimezone(NY).date(), {}).get('open')
         if not prev_close or not open_next: continue
         t_pre = open_dt - dt.timedelta(hours=1)
-        tok_pre = _at_or_before(h, int(t_pre.timestamp()))
+        key = open_dt.isoformat()
+        mc = minute.get(key) if isinstance(minute, dict) else None
+        if mc and abs(mc.get('offset_s', 99999)) <= 1800:
+            tok_pre = (mc['t_pre_candle'][0], mc['t_pre_candle'][4])
+        else:
+            tok_pre = _at_or_before(h, int(t_pre.timestamp()))
         tok_close = _at_or_before(h, int(close_dt.timestamp()))
         if not tok_pre or not tok_close: continue
         if abs(tok_pre[0] - int(t_pre.timestamp())) > 7200: continue  # stale pre-open price
@@ -61,17 +80,18 @@ def run_backtest(hourly, minute, av_daily, start, end, m=1.0, cost_bp=30.0):
             pc = av_daily.get(d, {}).get('close')
             tc = _at_or_before(h, int(b[1].timestamp()))
             if pc and tc and abs(tc[0] - int(b[1].timestamp())) <= 7200:
-                prems.append(math.log(tc[1] / (m*pc)))
+                prems.append(math.log(tc[1] / (m_at(int(b[1].timestamp()))*pc)))
             if (sess_date - d).days > 45: break
         if len(prems) < 10:
             baseline = None
         else:
             baseline = median(prems)
-        gap_raw = math.log(tok_pre[1] / (m*prev_close))
+        gap_raw = math.log(tok_pre[1] / (m_at(int(close_dt.timestamp()))*prev_close))
         r_open = math.log(open_next / prev_close)
         ev = {'close': close_dt.isoformat(), 'open': open_dt.isoformat(), 'type': etype,
               'prev_close': prev_close, 'open_next': open_next,
               'token_at_pre': tok_pre[1], 'token_at_close': tok_close[1],
+              'multiplier': m_at(int(close_dt.timestamp())),
               'gap_raw': gap_raw, 'baseline': baseline,
               'gap': (gap_raw - baseline) if baseline is not None else None,
               'r_open': r_open}
