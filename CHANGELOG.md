@@ -46,3 +46,9 @@
 ## [0.4.4] - 2026-12-08
 ### Added
 - README: live demo link (GitHub Pages) + two screenshots (Gap Board/asset detail, Closing Bell).
+
+## [0.5.0] - 2026-12-08
+### Added
+- requirements.txt (stdlib pipeline; solana/solders for the bell sender).
+### Fixed
+- All pipeline scripts now read COINGECKO_API_KEY from .env or the environment (keyfile path still accepted) - README setup steps now run as written. Verified update_live.py end-to-end from .env.
