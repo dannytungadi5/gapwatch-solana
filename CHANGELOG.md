@@ -56,3 +56,7 @@
 ## [0.6.0] - 2026-12-08
 ### Added
 - Alert flag per asset in data/live.json (|corrected gap| >= 0.5% and venue reserve >= $50k) with an "alert" badge on the Gap Board - the usual premium is not an alert; alerts need a liquidity floor.
+
+## [0.6.1] - 2026-12-08
+### Fixed
+- Asset Detail tab was a no-op (identical to Gap Board); it now scrolls focus to the asset detail panel.

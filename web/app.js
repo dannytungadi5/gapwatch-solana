@@ -98,6 +98,7 @@ function showTab(t){
   $('#bell-panel').classList.toggle('hidden', t!=='bell');
   document.querySelector('main').style.gridTemplateColumns = t==='bell' ? '1fr' : '340px 1fr';
   if(t==='bell') renderBell();
+  if(t==='asset') $('#detail-panel').scrollIntoView({behavior:'smooth', block:'start'});
 }
 $('#tab-board').onclick=()=>showTab('board');
 $('#tab-asset').onclick=()=>showTab('asset');
