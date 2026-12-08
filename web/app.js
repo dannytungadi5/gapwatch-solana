@@ -24,13 +24,13 @@ function renderBoard(){
     const gap = li && li.corrected_gap_pct!=null ? li.corrected_gap_pct/100 : null;
     const raw = li && li.raw_gap_pct!=null ? li.raw_gap_pct/100 : null;
     const base = li && li.baseline_premium_pct!=null ? li.baseline_premium_pct/100 : null;
-    return {sym, gap, raw, base,
+    return {sym, gap, raw, base, alert: li? !!li.alert : false,
             reserve: li? li.reserve_usd : null, age: li? li.data_age_min : null};
   }).sort((a,b)=>Math.abs(b.gap||0)-Math.abs(a.gap||0));
   for(const r of rows){
     const tr = document.createElement('tr'); tr.className='asset';
     const cls = r.gap==null? '' : (r.gap>=0?'gap-pos':'gap-neg');
-    tr.innerHTML = `<td>${r.sym}</td><td class="${cls}">${r.gap==null?'-':fmtPct(r.gap)}</td>`+
+    tr.innerHTML = `<td>${r.sym}${r.alert?' <span class="badge">alert</span>':''}</td><td class="${cls}">${r.gap==null?'-':fmtPct(r.gap)}</td>`+
       `<td>${r.raw==null?'-':fmtPct(r.raw)}</td><td>${r.base==null?'-':fmtPct(r.base)}</td>`+
       `<td>${r.reserve==null?'-':fmtUsd(r.reserve)}</td><td>${r.age==null?'-':r.age+'m'}</td>`;
     tr.onclick = ()=>{ showTab('asset'); renderAsset(r.sym); };

@@ -95,6 +95,11 @@ for a in uni['assets']:
         'corrected_gap_pct': round((math.exp(gap_corr) - 1) * 100, 3) if gap_corr is not None else None,
         'data_age_min': round((now.timestamp() - price_ts) / 60, 1),
     })
+    # alert: corrected gap above threshold + liquidity floor (spec: no alert at usual premium)
+    floor_ok = (entry.get('reserve_usd') or 0) >= 50_000
+    thr = 0.5
+    entry['alert_threshold_pct'] = thr
+    entry['alert'] = bool(floor_ok and gap_corr is not None and abs((math.exp(gap_corr) - 1) * 100) >= thr)
     live['assets'][sym] = entry
     print(f"{sym}: px={price_now:.2f} raw={entry['raw_gap_pct']}% base={entry['baseline_premium_pct']} corr={entry['corrected_gap_pct']}% age={entry['data_age_min']}m")
     time.sleep(0.3)

@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-08T07:53:23.903900+00:00",
+ "generated_at": "2026-12-08T07:54:10.781771+00:00",
  "session": {
   "status": "overnight",
   "open": false
@@ -7,7 +7,7 @@
  "assets": {
   "NVDA": {
    "reserve_usd": 2386461.1824,
-   "data_age_min": 9.4,
+   "data_age_min": 10.2,
    "price_usd": 134.39127207618571,
    "price_ts": "2026-12-08T07:44:00+00:00",
    "ref_close": 130.87,
@@ -15,11 +15,13 @@
    "multiplier": 1.0028200945446666,
    "raw_gap_pct": 2.402,
    "baseline_premium_pct": 0.048,
-   "corrected_gap_pct": 2.353
+   "corrected_gap_pct": 2.353,
+   "alert_threshold_pct": 0.5,
+   "alert": true
   },
   "TSLA": {
    "reserve_usd": 1935184.9813,
-   "data_age_min": 35.4,
+   "data_age_min": 36.2,
    "price_usd": 369.86783695904006,
    "price_ts": "2026-12-08T07:18:00+00:00",
    "ref_close": 368.12,
@@ -27,11 +29,13 @@
    "multiplier": 1.0,
    "raw_gap_pct": 0.475,
    "baseline_premium_pct": -0.196,
-   "corrected_gap_pct": 0.672
+   "corrected_gap_pct": 0.672,
+   "alert_threshold_pct": 0.5,
+   "alert": true
   },
   "CRCL": {
    "reserve_usd": 2235238.0625,
-   "data_age_min": 8.4,
+   "data_age_min": 9.2,
    "price_usd": 46.08063482036808,
    "price_ts": "2026-12-08T07:45:00+00:00",
    "ref_close": 45.57,
@@ -39,11 +43,13 @@
    "multiplier": 1.0,
    "raw_gap_pct": 1.121,
    "baseline_premium_pct": 0.527,
-   "corrected_gap_pct": 0.591
+   "corrected_gap_pct": 0.591,
+   "alert_threshold_pct": 0.5,
+   "alert": true
   },
   "SPY": {
    "reserve_usd": 1937881.8776,
-   "data_age_min": 42.4,
+   "data_age_min": 43.2,
    "price_usd": 727.3745197091181,
    "price_ts": "2026-12-08T07:11:00+00:00",
    "ref_close": 721.14,
@@ -51,11 +57,13 @@
    "multiplier": 1.007474126658766,
    "raw_gap_pct": 0.116,
    "baseline_premium_pct": 0.033,
-   "corrected_gap_pct": 0.083
+   "corrected_gap_pct": 0.083,
+   "alert_threshold_pct": 0.5,
+   "alert": false
   },
   "MSFT": {
    "reserve_usd": 335714.2747,
-   "data_age_min": 9.4,
+   "data_age_min": 10.2,
    "price_usd": 463.48809353724437,
    "price_ts": "2026-12-08T07:44:00+00:00",
    "ref_close": 458.57,
@@ -63,7 +71,9 @@
    "multiplier": 1.0072609810787718,
    "raw_gap_pct": 0.344,
    "baseline_premium_pct": 0.106,
-   "corrected_gap_pct": 0.238
+   "corrected_gap_pct": 0.238,
+   "alert_threshold_pct": 0.5,
+   "alert": false
   }
  },
  "venues": {

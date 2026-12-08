@@ -52,3 +52,7 @@
 - requirements.txt (stdlib pipeline; solana/solders for the bell sender).
 ### Fixed
 - All pipeline scripts now read COINGECKO_API_KEY from .env or the environment (keyfile path still accepted) - README setup steps now run as written. Verified update_live.py end-to-end from .env.
+
+## [0.6.0] - 2026-12-08
+### Added
+- Alert flag per asset in data/live.json (|corrected gap| >= 0.5% and venue reserve >= $50k) with an "alert" badge on the Gap Board - the usual premium is not an alert; alerts need a liquidity floor.
