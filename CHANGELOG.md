@@ -21,3 +21,7 @@
 ### Added
 - Closing Bell module: canonical daily snapshot (assets, largest corrected gap, SHA-256), signed memo transaction on Solana devnet. First bell sent and finalized on-chain.
 - Devnet wallet funded (5 SOL, Solana Foundation faucet, GitHub-verified).
+
+## [0.4.0] - 2026-12-08
+### Added
+- update_live.py: live.json now carries current price, raw gap, baseline premium (median of last 20 session closes), corrected gap per asset - same log-space math as the backtest - plus venue 24h volume shares, share-denominator note, and single-point-of-failure badge (top pool >= 80% of listed volume).
