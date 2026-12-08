@@ -16,6 +16,10 @@ async function boot(){
   observeReveals();
   const h = location.hash.slice(1);
   if(['board','asset','alerts','bell'].includes(h)) showTab(h);
+  window.addEventListener('hashchange', ()=>{
+    const hh = location.hash.slice(1);
+    if(['board','asset','alerts','bell'].includes(hh)) showTab(hh);
+  });
 }
 
 /* ---------- live session clock (port of engine/session_calendar.py) ---------- */
@@ -67,7 +71,7 @@ function tickSession(){
 }
 function startClock(){
   tickSession();
-  if(location.search.indexOf('snap')<0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(tickSession, 1000);
+  if(location.search.indexOf('snap')<0) setInterval(tickSession, 1000);  // text-only update; no animation involved
 }
 
 function renderSession(){
@@ -94,7 +98,7 @@ function renderTicker(){
   const el = $('#ticker');
   const rows = Object.keys(DATA).map(liveRow).sort((a,b)=>Math.abs(b.gap||0)-Math.abs(a.gap||0));
   el.innerHTML = rows.map(r=>
-    `<div class="tick">${r.alert?'<span class="dot"></span>':''}<span class="sym">${r.sym}</span>`+
+    `<div class="tick">${r.alert?'<span class="dot"></span>':''}<span class="sym">${esc(r.sym)}</span>`+
     `<span class="val ${r.gap==null?'':(r.gap>=0?'pos':'neg')}">${r.gap==null?'-':fmtPct(r.gap)}</span></div>`
   ).join('');
 }
@@ -104,7 +108,7 @@ async function renderLiveCard(){
   const sym = rows.length ? rows[0].sym : Object.keys(DATA)[0];
   if(!sym) return;
   const le = LIVE && LIVE.assets && LIVE.assets[sym];
-  $('#lc-kicker').textContent = `LIVE \u00b7 ${sym}x ON SOLANA`;
+  $('#lc-kicker').textContent = `HOURLY SNAPSHOT \u00b7 ${sym}x ON SOLANA`;
   const g = rows.length ? rows[0].gap : null;
   const ge = $('#lc-gap');
   ge.textContent = g==null ? '\u2014' : fmtPct(g);
@@ -116,6 +120,7 @@ async function renderLiveCard(){
     set('med', a.median_closure!=null ? a.median_closure.toFixed(2) : '-');
     set('hit', a.hit_rate!=null ? Math.round(a.hit_rate*100)+'%' : '-');
     set('edge', a.median_net_edge_bp!=null ? Math.round(a.median_net_edge_bp)+'bp' : '-');
+    const hs = $('#hs-sym'); if(hs) hs.textContent = sym;
     const note = $('#lc-note');
     if(note) note.textContent = sym + ' backtest stats \u00b7 gap size after 30bp cost = opportunity, not realized return';
   }
@@ -221,7 +226,7 @@ function playReplay(sym){
 
 function outcomeFor(sym, ref){
   const ev = ((DATA[sym]&&DATA[sym].events)||[]).find(e=>e.close.slice(0,10)===ref && e.closure_ratio!=null);
-  if(!ev) return {pending:true, cls:'warn', txt:'awaiting evaluation'};
+  if(!ev) return {pending:true, cls:'warn', txt:'evaluates at the next NYSE open'};
   return ev.category!=='opposite'
     ? {cls:'close', txt:`closed at next open \u00b7 ratio ${ev.closure_ratio.toFixed(2)}`}
     : {cls:'miss', txt:'did not close at next open'};
@@ -243,7 +248,7 @@ function renderAlerts(){
       const cls = r.corrected_gap_pct>=0 ? 'gap-pos' : 'gap-neg';
       const when = String(r.fired_at).slice(0,16).replace('T',' ')+' UTC';
       return `<div class="bell-item${o.pending?' pending':''}">`+
-        `<span class="date">${when}</span><b>${r.sym}</b>`+
+        `<span class="date">${when}</span><b>${esc(r.sym)}</b>`+
         `<span class="${cls}">${fmtPct(r.corrected_gap_pct/100)}</span>`+
         `<span class="al-out ${o.cls}">${o.txt}</span></div>`;
     }).join('') || '<p class="hm-note">No alerts logged yet - they appear the next time update_live.py runs while an alert is active.</p>';
@@ -283,7 +288,7 @@ function renderSignal(){
   const sg = $('#sig-gap');
   sg.textContent = fmtPct(g);
   sg.className = 'sig-big ' + (g>=0?'pos':'neg');
-  $('#sig-sub').innerHTML = `<b>${top.sym}</b> right now${top.alert?' &middot; <span class="badge">alert fired</span>':''} &middot; pool ${top.reserve==null?'-':fmtUsd(top.reserve)} &middot; click the row for the backtest`;
+  $('#sig-sub').innerHTML = `<b>${esc(top.sym)}</b> right now${top.alert?' &middot; <span class="badge">alert fired</span>':''} &middot; pool ${top.reserve==null?'-':fmtUsd(top.reserve)} &middot; click the row for the backtest`;
 }
 
 function renderHeatmap(){
@@ -428,7 +433,7 @@ function renderVenues(sym){
       `<td>${p.selected?'<b style="color:var(--lime)">selected</b>':''} ${v.single_point_of_failure && p.selected?'<span class="badge warn">single point of failure</span>':''}</td>`;
     tb.appendChild(tr);
   }
-  $('#venue-note').textContent = `Selected pool = highest reserve above $50k floor with recent trades. Mapping confidence: ${v.confidence}. Volume = visible onchain volume, not executable depth.`;
+  $('#venue-note').textContent = `Share = split across the ${v.pools.length} pools listed for this contract, not global market share. Selected pool = highest reserve above $50k floor with recent trades. Mapping confidence: ${v.confidence}. Volume = visible onchain volume, not executable depth.`;
 }
 
 function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -498,14 +503,18 @@ async function verifyBell(date, el){
 function renderBell(){
   const el = $('#bell-list');
   fetch('../data/bells.json').then(r=>r.json()).then(b=>{
-    const posted = b.filter(x=>!x.missed).length, missed = b.length - posted;
+    const posted = b.filter(x=>!x.missed && !x.misfire && !x.superseded).length;
+    const misfires = b.filter(x=>x.misfire).length;
+    const missed = b.filter(x=>x.missed).length;
+    const firstReal = b.find(x=>!x.superseded && !x.misfire && !x.missed);
     const stats = $('#bell-stats');
     if(stats) stats.innerHTML =
       `<div><b>${posted}</b><span>bells posted</span></div>`+
       `<div><b>${missed}</b><span>missed</span></div>`+
-      `<div><b>${b.length?b[b.length-1].date:'-'}</b><span>first bell</span></div>`+
+      `<div><b>${misfires}</b><span>misfires</span></div>`+
+      `<div><b>${firstReal?firstReal.date:'-'}</b><span>first bell</span></div>`+
       `<div><b>devnet</b><span>network</span></div>`;
-    el.innerHTML = b.map(x=>
+    el.innerHTML = [...b].reverse().map(x=>
       `<div class="bell-item${x.missed?' missed':''}"><span class="date">${x.date}</span>`+
       `${x.missed?'<span class="badge warn">missed</span>':'<span class="badge">memo</span>'}`+
       `${x.misfire?'<span class="badge warn">misfire - empty snapshot bug</span>':''}`+
@@ -531,6 +540,8 @@ function showTab(t){
   $('#alerts-panel').classList.toggle('hidden', t!=='alerts');
   $('#bell-panel').classList.toggle('hidden', t!=='bell');
   document.querySelector('.hero').classList.toggle('mini', t!=='board');
+  const tb = $('#tab-'+t);
+  if(tb){ const strip = tb.parentElement; strip.scrollLeft = tb.offsetLeft - (strip.clientWidth - tb.offsetWidth)/2; }
   if(t==='bell') renderBell();
   if(t==='alerts') renderAlerts();
   if(t==='asset' && !currentSym){ const first=Object.keys(DATA)[0]; if(first) renderAsset(first); }

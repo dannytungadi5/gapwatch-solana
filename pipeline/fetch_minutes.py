@@ -16,7 +16,7 @@ def _load_key():
                 return l.split('=', 1)[1].strip()
     raise SystemExit('Set COINGECKO_API_KEY in .env (see .env.example)')
 KEY=_load_key()
-OUT=os.path.expanduser('~/gapwatch-solana')
+OUT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 uni=json.load(open(f'{OUT}/config/universe.json'))
 bt=json.load(open(f'{OUT}/data/backtest_results.json'))
 def get(path, params=None, retries=3):

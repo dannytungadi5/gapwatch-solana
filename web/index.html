@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- CSP via meta tag: frame-ancestors and report-uri cannot be set here (header-only directives); style-src keeps 'unsafe-inline' for inline SVG attributes. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.devnet.solana.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>GapWatch - 24/7 tokenized stocks vs Wall Street</title>
 <meta name="description" content="Do 24/7 tokenized-stock gaps on Solana close at the next Wall Street open? GapWatch measures it, live and historically.">
@@ -31,14 +32,14 @@
 
 <section class="hero">
   <div class="hero-text">
-    <div class="eyebrow reveal">LIVE &middot; SOLANA &times; WALL STREET</div>
+    <div class="eyebrow reveal">SOLANA &times; WALL STREET &middot; HOURLY SNAPSHOTS</div>
     <h1 class="reveal">Wall Street sleeps.<br><span class="lime">These tokens don&rsquo;t.</span></h1>
     <p class="lede reveal">Tokenized stocks trade 24/7 on Solana. Wall Street doesn&rsquo;t. When the NYSE is closed, the token drifts from the last close. GapWatch measures whether that gap actually closes at the next open &mdash; per asset, with confidence intervals, after costs. <strong>Measured, not guessed.</strong></p>
   </div>
   <div class="hero-viz reveal">
     <div class="live-card">
       <div class="lc-head">
-        <span class="kicker" id="lc-kicker">LIVE &middot; ON SOLANA</span>
+        <span class="kicker" id="lc-kicker">HOURLY SNAPSHOT &middot; ON SOLANA</span>
         <span class="session" id="lc-sess">&middot;&middot;&middot;</span>
       </div>
       <div class="lc-gaprow">
@@ -48,6 +49,7 @@
       <svg id="lc-chart" viewBox="0 0 560 230" fill="none" aria-hidden="true"></svg>
       <div class="lc-foot">token price, last 48h, hourly closes &middot; data by <a href="https://www.coingecko.com/en/api">CoinGecko API</a></div>
     </div>
+    <div class="hs-cap">backtest tiles: <b id="hs-sym">-</b></div>
     <div class="hero-stats" id="hero-stats">
       <div><b data-k="n">&mdash;</b><span>usable gaps (n)</span></div>
       <div><b data-k="med">&mdash;</b><span>median closure ratio</span></div>
@@ -128,6 +130,10 @@
     </div>
     <div class="chips" id="asset-chips"></div>
     <h3 id="detail-title" class="detail-title">Pick an asset</h3>
+    <div class="ev-note">
+      <div><b>Why the number is plausible</b><span>closure holds across assets and session types (overnight, weekend), with bootstrap confidence intervals shown per asset.</span></div>
+      <div><b>Where it can go wrong</b><span>small n per asset, one hourly token series, Wall Street prices from a single free API, and gap-after-cost is opportunity, not a realized return.</span></div>
+    </div>
     <div id="verdict-line"></div>
     <div class="kv" id="kvs"></div>
     <div class="chart-row full"><canvas id="timeline"></canvas></div>
@@ -212,7 +218,7 @@
   <span class="sep">&middot;</span>
   <a href="https://github.com/dannytungadi5/gapwatch-solana">github.com/dannytungadi5/gapwatch-solana</a>
   <span class="sep">&middot;</span>
-  <a href="share/card-latest.png">share card (PNG)</a> &middot; v0.7.2
+  <a href="share/card-latest.png">share card (PNG)</a> &middot; v0.7.3
 </footer>
 
 <script src="app.js"></script>

@@ -6,6 +6,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>GapWatch share card</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -54,6 +55,7 @@
 </div>
 <script>
 const fmtPct = x => (x>=0?'+':'') + (x*100).toFixed(2) + '%';
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 fetch('../data/live.json').then(r=>r.json()).then(L=>{
   const d = (L.generated_at||'').slice(0,10);
   document.getElementById('cdate').textContent = d;
@@ -65,10 +67,10 @@ fetch('../data/live.json').then(r=>r.json()).then(L=>{
     .sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
   document.getElementById('crows').innerHTML = rows.map(r=>
     `<div class="crow">${r.alert?'<span class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--lime)"></span>':'<span style="width:8px"></span>'}`+
-    `<span class="csym">${r.sym}</span>`+
+    `<span class="csym">${esc(r.sym)}</span>`+
     `<span class="cval ${r.gap>=0?'pos':'neg'}">${fmtPct(r.gap/100)}</span></div>`
   ).join('');
-});
+}).catch(()=>{ document.getElementById('crows').innerHTML = '<div class="crow"><span class="csym">-</span><span class="cval">snapshot unavailable</span></div>'; });
 </script>
 </body>
 </html>

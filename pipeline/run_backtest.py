@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Run the flagship backtest for the universe from cached raw data."""
 import json, os, sys, datetime as dt
-sys.path.insert(0, os.path.expanduser('~/gapwatch-solana'))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from engine.backtest import run_backtest
-OUT=os.path.expanduser('~/gapwatch-solana')
+OUT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 uni=json.load(open(f'{OUT}/config/universe.json'))
 results={}
 for a in uni['assets']:

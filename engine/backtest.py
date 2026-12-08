@@ -70,6 +70,7 @@ def run_backtest(hourly, minute, av_daily, start, end, m=1.0, cost_bp=30.0, mult
         tok_close = _at_or_before(h, int(close_dt.timestamp()))
         if not tok_pre or not tok_close: continue
         if abs(tok_pre[0] - int(t_pre.timestamp())) > 7200: continue  # stale pre-open price
+        if int(close_dt.timestamp()) - tok_close[0] > 7200: continue  # stale close price
         # baseline: median premium at close over previous 20 sessions with data
         prems = []
         d = sess_date

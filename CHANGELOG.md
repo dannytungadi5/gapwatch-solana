@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.7.3] - 2026-12-08 (late night)
+
+Second external review pass (re-audits by the same two reviewers). All verified
+findings fixed; counts below are exact, not "all fixed".
+
+### Fixed
+- Remaining `~/gapwatch-solana` hardcodes removed: OUT dirs in fetch_minutes,
+  run_backtest, fetch_prices, update_live, fetch_venues now derive from __file__
+  (v0.7.2 had only fixed the sys.path inserts)
+- Bell header: misfires no longer counted as "bells posted" (separate misfires
+  tile); "first bell" now shows the oldest real bell, not the newest entry
+- Bell log renders most recent first, matching its kicker
+- web-alt/ removed (stale alternate design that loaded Chart.js from a CDN
+  without SRI or CSP)
+- card.html: esc() on symbol, .catch on fetch, CSP meta added
+- esc() on the remaining app.js sinks: ticker, signal line, alert rows
+- "LIVE" wording replaced with "hourly snapshot" where the data is an hourly
+  snapshot (hero eyebrow, live-card kicker)
+- Venue table: share denominator stated ("split across the N pools listed")
+- Countdown text now updates under prefers-reduced-motion (it is text, not
+  animation); share card has a fallback row when the snapshot is unavailable
+- .env.example now documents both keys with placeholders; fetch_av accepts
+  ALPHAVANTAGE_API_KEY env var or a keyfile argument, not only .env
+- Backtest skips events whose token price at close is stale (>2h), matching the
+  existing pre-open check (rerun: aggregates unchanged)
+- requirements.txt pins exact versions (solana 0.38.0, solders 0.27.1)
+- Tab router reacts to hash changes (back/forward switches tabs)
+- Mobile tab strip scrolls the active tab into view
+- Alert outcomes read "evaluates at the next NYSE open" instead of a bare
+  "awaiting evaluation"
+- Evidence section gains the two honesty blocks: "Why the number is plausible"
+  and "Where it can go wrong"
+
+### Changed
+- Hero tiles get an explicit asset caption ("backtest tiles: SYM")
+- v0.7.2 changelog entry corrected: it claimed Evidence copy that was not in
+  the code; that claim is removed and the copy is actually added here
+- CSP meta-tag limits (frame-ancestors, report-uri) documented in a comment
+
 ## [0.7.2] - 2026-12-08 (night)
 
 External review pass (two independent code reviewers). 20 findings verified against
@@ -25,7 +64,6 @@ code and data, all fixed.
   ties gap-after-cost to backtest stats (opportunity, not realized return);
   README limits section now states the simplified realized model has a negative
   median in the current window
-- Evidence section: "why the number is plausible" + "where it can go wrong"
 - Chart: dashed level labeled "adj. NYSE close"; board subtitle shows snapshot UTC
 - Alert note now says the log is market-wide; bell entry for 2026-12-08 shows a
   misfire badge; Alpha Vantage named in README (with terms note)

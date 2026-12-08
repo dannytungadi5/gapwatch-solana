@@ -3,8 +3,16 @@
 Caches to data/raw/av_{SYM}.json."""
 import json, os, time, urllib.request, urllib.parse
 OUT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-env=dict(l.split('=',1) for l in open(f'{OUT}/.env').read().splitlines() if '=' in l)
-KEY=env['ALPHAVANTAGE_API_KEY'].strip()
+def load_key():
+    if os.environ.get('ALPHAVANTAGE_API_KEY'): return os.environ['ALPHAVANTAGE_API_KEY'].strip()
+    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]): return open(sys.argv[1]).read().strip()
+    try:
+        env = dict(l.split('=',1) for l in open(f'{OUT}/.env').read().splitlines() if '=' in l)
+        return env['ALPHAVANTAGE_API_KEY'].strip()
+    except FileNotFoundError:
+        raise SystemExit('No Alpha Vantage key: set ALPHAVANTAGE_API_KEY, pass a keyfile, or create .env (see .env.example)')
+import sys
+KEY=load_key()
 uni=json.load(open(f'{OUT}/config/universe.json'))
 for a in uni['assets']:
     sym=a['symbol']
