@@ -4,6 +4,8 @@ Do 24/7 tokenized-stock gaps on Solana close at the next Wall Street open? GapWa
 
 Tokenized stocks (xStocks) trade around the clock on Solana DEXs. Wall Street does not. When the NYSE is closed, the token price drifts away from the last close. Trackers show that gap. GapWatch answers the only question that matters: **has this kind of gap actually been closing at the next open, for this asset, after costs?**
 
+**Live demo:** https://dannytungadi5.github.io/gapwatch-solana/web/ (snapshot data; refresh with `pipeline/update_live.py`)
+
 ## What it does
 
 - **Gap Closure Backtest (flagship).** Per asset: every session close -> next open event, the corrected gap (raw gap minus the asset's own median premium at close over the prior 20 sessions), and the signed closure ratio at the next open. Results show n, closure categories (undershoot / matched / overshoot / opposite), 95% bootstrap confidence intervals, weekend vs overnight vs holiday buckets kept strictly separate, and net edge after a configurable cost haircut. If the history does not support trading the gap, GapWatch says so.
@@ -48,6 +50,14 @@ python pipeline/fetch_venues.py /path/to/keyfile
 ```
 
 `data/backtest_results.json` and `data/live.json` are committed snapshots with source + fetch date, so the demo works offline.
+
+## Screenshots
+
+![Gap Board + asset detail](docs/screenshots/gap-board-asset-detail.png)
+Gap Board ranked by live corrected gap; asset detail with verdict, bootstrap CIs, closure categories and the venue panel.
+
+![Closing Bell](docs/screenshots/closing-bell.png)
+Closing Bell: one notarized memo transaction per trading day on Solana devnet.
 
 ## Repo layout
 
