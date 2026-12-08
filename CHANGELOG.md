@@ -16,3 +16,8 @@
 - README: product overview, CoinGecko API usage, Solana usage, setup, honest limits.
 ### Changed
 - Backtest results re-run with multipliers + minute-precision t_pre. Conclusion unchanged: NVDA/TSLA/CRCL show weekend gaps closing at the next open; SPY/MSFT do not clear costs.
+
+## [0.3.0] - 2026-12-08
+### Added
+- Closing Bell module: canonical daily snapshot (assets, largest corrected gap, SHA-256), signed memo transaction on Solana devnet. First bell sent and finalized on-chain.
+- Devnet wallet funded (5 SOL, Solana Foundation faucet, GitHub-verified).
