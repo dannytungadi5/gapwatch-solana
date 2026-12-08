@@ -101,6 +101,25 @@ for a in uni['assets']:
     entry['alert_threshold_pct'] = thr
     entry['alert'] = bool(floor_ok and gap_corr is not None and abs((math.exp(gap_corr) - 1) * 100) >= thr)
     live['assets'][sym] = entry
+    # alert log: persist every fired alert, deduped per asset + reference session
+    if entry['alert']:
+        alerts_path = f'{OUT}/data/alerts.json'
+        alerts = json.load(open(alerts_path)) if os.path.exists(alerts_path) else []
+        rec = next((r for r in alerts if r['sym'] == sym and r['ref_session'] == entry['ref_session']), None)
+        if rec is None:
+            alerts.append({
+                'sym': sym, 'ref_session': entry['ref_session'],
+                'fired_at': now.isoformat(), 'last_seen': now.isoformat(),
+                'corrected_gap_pct': entry['corrected_gap_pct'],
+                'raw_gap_pct': entry['raw_gap_pct'],
+                'threshold_pct': thr, 'reserve_usd': entry.get('reserve_usd'),
+                'session_status': live['session']['status'],
+            })
+        else:
+            rec['last_seen'] = now.isoformat()
+            rec['corrected_gap_pct'] = entry['corrected_gap_pct']
+        alerts.sort(key=lambda r: r['fired_at'])
+        json.dump(alerts, open(alerts_path, 'w'), indent=1)
     print(f"{sym}: px={price_now:.2f} raw={entry['raw_gap_pct']}% base={entry['baseline_premium_pct']} corr={entry['corrected_gap_pct']}% age={entry['data_age_min']}m")
     time.sleep(0.3)
 

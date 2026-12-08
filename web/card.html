@@ -1,0 +1,74 @@
+<!doctype html>
+<!-- Share card for X/OG: render at exactly 1200x630.
+     Regenerate: google-chrome --headless --no-sandbox --force-prefers-reduced-motion \
+       --window-size=1200,630 --screenshot=web/share/card-latest.png \
+       'http://localhost:8931/web/card.html?snap=1'  (serve repo root first) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GapWatch share card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+  body{width:1200px;height:630px;overflow:hidden;display:flex;flex-direction:column}
+  .card-top{display:flex;align-items:center;gap:14px;padding:28px 44px 0}
+  .card-mid{flex:1;display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;padding:10px 44px}
+  .card-mid h1{font-size:54px}
+  .card-rows{display:flex;flex-direction:column;gap:10px}
+  .crow{
+    display:flex;align-items:center;gap:14px;background:var(--surface);
+    border:1px solid var(--line);border-radius:12px;padding:12px 18px;
+    font:600 17px var(--font-mono);
+  }
+  .crow .csym{flex:0 0 64px;font-weight:600}
+  .crow .cval{margin-left:auto;font-variant-numeric:tabular-nums}
+  .crow .cval.pos{color:var(--up)}.crow .cval.neg{color:var(--down)}
+  .card-bot{
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    padding:0 44px 26px;color:var(--dim);font:500 13px var(--font-mono);letter-spacing:.04em;
+  }
+</style>
+</head>
+<body>
+<div class="card-top">
+  <a class="brand" href="#">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16" stroke="#6E7B8A" stroke-width="2.2" stroke-linecap="round"/><path d="M4 16h4l3-4 3 6 6-6" stroke="#C8F542" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
+    GAP<span class="slash">/</span>WATCH
+  </a>
+  <span id="cdate" style="margin-left:auto;font:600 13px var(--font-mono);color:var(--dim);letter-spacing:.08em"></span>
+  <span id="csess" class="session"></span>
+</div>
+<div class="card-mid">
+  <div>
+    <div class="eyebrow">SOLANA &times; WALL STREET</div>
+    <h1 style="margin-top:14px">Wall Street sleeps.<br><span class="lime">These tokens don&rsquo;t.</span></h1>
+    <p class="lede" style="margin-top:16px;font-size:16px">Do 24/7 tokenized-stock gaps close at the next open? Measured, not guessed.</p>
+  </div>
+  <div class="card-rows" id="crows"></div>
+</div>
+<div class="card-bot">
+  <span>Data by <a href="https://www.coingecko.com/en/api">CoinGecko API</a></span>
+  <span>github.com/dannytungadi5/gapwatch-solana</span>
+</div>
+<script>
+const fmtPct = x => (x>=0?'+':'') + (x*100).toFixed(2) + '%';
+fetch('../data/live.json').then(r=>r.json()).then(L=>{
+  const d = (L.generated_at||'').slice(0,10);
+  document.getElementById('cdate').textContent = d;
+  const s = document.getElementById('csess');
+  if(L.session){ s.textContent='NYSE: '+L.session.status.toUpperCase(); s.className='session '+(L.session.open?'open':'closed'); }
+  const rows = Object.entries(L.assets||{})
+    .map(([sym,a])=>({sym, gap:a.corrected_gap_pct, alert:!!a.alert}))
+    .filter(r=>r.gap!=null)
+    .sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
+  document.getElementById('crows').innerHTML = rows.map(r=>
+    `<div class="crow">${r.alert?'<span class="dot" style="width:8px;height:8px;border-radius:50%;background:var(--lime)"></span>':'<span style="width:8px"></span>'}`+
+    `<span class="csym">${r.sym}</span>`+
+    `<span class="cval ${r.gap>=0?'pos':'neg'}">${fmtPct(r.gap/100)}</span></div>`
+  ).join('');
+});
+</script>
+</body>
+</html>

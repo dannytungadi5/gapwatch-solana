@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.7.0] - 2026-12-08
+### Added
+- Full web redesign (new layout, brand identity, dot-grid texture, custom icons, motion):
+  - Hero 2-col grid with live card (48h hourly chart vs NYSE last close, corrected gap, 4 stat tiles).
+  - LIVE SIGNAL gauge, sparkline column, 5x14 closure heatmap, branded section headers (01-05).
+  - Alert Log tab (data/alerts.json via update_live.py; deduped per asset + reference session, outcomes filled from the backtest).
+  - Scatter gap-vs-closure and Gap Replay (data/replay.json; animated SVG, verdict badges).
+  - Share card generator (web/card.html -> web/share/card-latest.png, 1200x630) + OG/Twitter meta tags for link previews.
+  - Bell verifier: recomputes the SHA-256 on-device from the repo snapshot and compares it with the notarized memo.
+  - Closing Bell tab enriched: 3-step notarization explainer, bell stats, hero mini on non-board tabs.
+- Live NYSE session countdown (top bar + live card): JS port of the session calendar (holidays, early closes, America/New_York), ticks every second.
+- Honest Context panel under Venue Forensics: Solana DEX pools are only the onchain slice; shown shares are the split among verified pools, not global market share.
+- pipeline/make_replay.py: builds data/replay.json replay events from the backtest results.
+
 ## [0.1.0] - 2026-12-08
 ### Added
 - Data gate pipeline: RWA discovery, contract-verified pool selection, liquidity/trades/OHLCV checks. Universe: NVDA, TSLA, CRCL, SPY, MSFT (xStocks on Solana).

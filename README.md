@@ -54,8 +54,8 @@ python pipeline/update_live.py
 
 ## Screenshots
 
-![Gap Board + asset detail](docs/screenshots/gap-board-asset-detail.png)
-Gap Board ranked by live corrected gap; asset detail with verdict, bootstrap CIs, closure categories and the venue panel.
+![Hero + Gap Board](docs/screenshots/gap-board-asset-detail.png)
+Live hero card (48h price vs NYSE last close) with the Gap Board ranked by corrected gap; alert log, venue forensics, closure heatmap and replay on the other tabs.
 
 ![Closing Bell](docs/screenshots/closing-bell.png)
 Closing Bell: one notarized memo transaction per trading day on Solana devnet.
@@ -76,4 +76,4 @@ Closing Bell: one notarized memo transaction per trading day on Solana devnet.
 - Issuer multipliers (corporate actions) are applied per event from the issuer's official multiplier history.
 - This is measurement, not advice: no order execution, no signals, no price predictions.
 
-Built from 1 Dec 2026 for the Superteam x CoinGecko Long Tail hackathon, Trading & Financial Markets track. Data by CoinGecko API.
+Built from 1 Dec 2026 for the Superteam x CoinGecko Long Tail hackathon, Trading & Financial Markets track. [Data by CoinGecko API](https://www.coingecko.com/en/api).

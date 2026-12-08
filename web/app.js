@@ -2,73 +2,416 @@
 const $ = s => document.querySelector(s);
 const fmtPct = x => (x>=0?'+':'') + (x*100).toFixed(2) + '%';
 const fmtUsd = x => x>=1e6 ? '$'+(x/1e6).toFixed(2)+'M' : '$'+(x/1e3).toFixed(0)+'k';
-let DATA=null, LIVE=null, charts=[];
+let DATA=null, LIVE=null, charts=[], currentSym=null;
 
 async function boot(){
+  if(location.search.indexOf('snap')>=0) document.documentElement.classList.add('snap');
   DATA = await (await fetch('../data/backtest_results.json')).json();
   try { LIVE = await (await fetch('../data/live.json')).json(); } catch(e){ LIVE=null; }
-  renderSession(); renderBoard();
+  renderSession(); startClock(); renderTicker(); renderSignal(); renderBoard(); renderHeatmap(); renderChips();
+  renderLiveCard();
+  loadReplay().then(()=>{ if(currentSym) renderReplay(currentSym); });
   const first = Object.keys(DATA)[0]; if(first) renderAsset(first);
+  observeReveals();
+  const h = location.hash.slice(1);
+  if(['board','asset','alerts','bell'].includes(h)) showTab(h);
 }
+
+/* ---------- live session clock (port of engine/session_calendar.py) ---------- */
+const NY_HOLIDAYS = new Set(['2025-01-01','2025-01-09','2025-01-20','2025-02-17','2025-04-18','2025-05-26','2025-06-19','2025-07-04','2025-09-01','2025-11-27','2025-12-25','2026-01-01','2026-01-19','2026-02-16','2026-04-03','2026-05-25','2026-07-03','2026-09-07','2026-11-26','2026-12-25']);
+const NY_EARLY = new Set(['2025-07-03','2025-11-28','2025-12-24','2026-11-27','2026-12-24']);
+function nyParts(t){
+  const fmt = new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false,weekday:'short'});
+  const o = {}; for(const p of fmt.formatToParts(t)) o[p.type]=p.value;
+  return {date:`${o.year}-${o.month}-${o.day}`, wd:o.weekday, h:(+o.hour)%24, m:+o.minute, s:+o.second};
+}
+function nyEpoch(dateStr, hh, mm){
+  const guess = Date.parse(`${dateStr}T${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}:00Z`);
+  const p = nyParts(new Date(guess));
+  const want = Date.parse(`${dateStr}T00:00:00Z`) + (hh*60+mm)*60000;
+  const got = Date.parse(`${p.date}T00:00:00Z`) + (p.h*60+p.m)*60000;
+  return guess + (want - got);
+}
+function nyBounds(dateStr, wd){
+  if(wd==='Sat'||wd==='Sun'||NY_HOLIDAYS.has(dateStr)) return null;
+  return [nyEpoch(dateStr,9,30), nyEpoch(dateStr, NY_EARLY.has(dateStr)?13:16, 0)];
+}
+function tickSession(){
+  const now = Date.now();
+  const p = nyParts(new Date(now));
+  const b = nyBounds(p.date, p.wd);
+  let base, verb, target, open=false;
+  if(b && now>=b[0] && now<b[1]){ base='open'; verb='closes in'; target=b[1]; open=true; }
+  else{
+    base = b ? 'closed' : ((p.wd==='Sat'||p.wd==='Sun') ? 'weekend' : (NY_HOLIDAYS.has(p.date)?'holiday':'overnight'));
+    verb = 'opens in';
+    let day = Date.parse(p.date+'T00:00:00Z');
+    for(let i=0;i<12;i++){
+      const d = new Date(day);
+      const ds = d.toISOString().slice(0,10);
+      const wd = nyParts(d).wd;
+      const bb = nyBounds(ds, ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getUTCDay()]);
+      if(bb && bb[0]>now){ target=bb[0]; break; }
+      day += 86400000;
+    }
+  }
+  let txt;
+  if(target!=null){
+    const df = Math.max(0, target-now);
+    const hh = Math.floor(df/3600000), mm = Math.floor(df/60000)%60, ss = Math.floor(df/1000)%60;
+    txt = `NYSE: ${base.toUpperCase()} \u00b7 ${verb} ${hh}:${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+  } else txt = 'NYSE: ' + base.toUpperCase();
+  const s1 = $('#session'), s2 = $('#lc-sess');
+  if(s1){ s1.textContent = txt; s1.className = 'session ' + (open?'open':'closed'); }
+  if(s2){ s2.textContent = txt; s2.className = 'session ' + (open?'open':'closed'); }
+}
+function startClock(){
+  tickSession();
+  if(location.search.indexOf('snap')<0 && !matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(tickSession, 1000);
+}
+
 function renderSession(){
   const el = $('#session');
   if(LIVE && LIVE.session){ el.textContent = 'NYSE: ' + LIVE.session.status.toUpperCase();
     el.className = 'session ' + (LIVE.session.open ? 'open':'closed'); }
   else el.textContent = 'NYSE: (snapshot)';
 }
+
+function liveRow(sym){
+  const li = LIVE && LIVE.assets && LIVE.assets[sym];
+  return {
+    sym,
+    gap: li && li.corrected_gap_pct!=null ? li.corrected_gap_pct/100 : null,
+    raw: li && li.raw_gap_pct!=null ? li.raw_gap_pct/100 : null,
+    base: li && li.baseline_premium_pct!=null ? li.baseline_premium_pct/100 : null,
+    alert: li ? !!li.alert : false,
+    reserve: li ? li.reserve_usd : null,
+    age: li ? li.data_age_min : null
+  };
+}
+
+function renderTicker(){
+  const el = $('#ticker');
+  const rows = Object.keys(DATA).map(liveRow).sort((a,b)=>Math.abs(b.gap||0)-Math.abs(a.gap||0));
+  el.innerHTML = rows.map(r=>
+    `<div class="tick">${r.alert?'<span class="dot"></span>':''}<span class="sym">${r.sym}</span>`+
+    `<span class="val ${r.gap==null?'':(r.gap>=0?'pos':'neg')}">${r.gap==null?'-':fmtPct(r.gap)}</span></div>`
+  ).join('');
+}
+
+async function renderLiveCard(){
+  const rows = Object.keys(DATA).map(liveRow).filter(r=>r.gap!=null).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
+  const sym = rows.length ? rows[0].sym : Object.keys(DATA)[0];
+  if(!sym) return;
+  const le = LIVE && LIVE.assets && LIVE.assets[sym];
+  $('#lc-kicker').textContent = `LIVE \u00b7 ${sym}x ON SOLANA`;
+  const g = rows.length ? rows[0].gap : null;
+  const ge = $('#lc-gap');
+  ge.textContent = g==null ? '\u2014' : fmtPct(g);
+  ge.className = 'lc-gap ' + (g==null ? '' : g>=0 ? 'pos' : 'neg');
+  const a = DATA[sym] && DATA[sym].agg;
+  if(a){
+    const set = (k,v)=>{ const el=document.querySelector(`#hero-stats b[data-k="${k}"]`); if(el) el.textContent=v; };
+    set('n', a.n_usable!=null ? a.n_usable : '-');
+    set('med', a.median_closure!=null ? a.median_closure.toFixed(2) : '-');
+    set('hit', a.hit_rate!=null ? Math.round(a.hit_rate*100)+'%' : '-');
+    set('edge', a.median_net_edge_bp!=null ? Math.round(a.median_net_edge_bp)+'bp' : '-');
+  }
+  try{
+    const hrs = await (await fetch(`../data/raw/${sym}_hourly.json`)).json();
+    drawLiveChart(sym, hrs, le);
+  }catch(e){ const c=$('#lc-chart'); if(c) c.style.display='none'; }
+}
+
+function drawLiveChart(sym, rows, le){
+  const svg = $('#lc-chart');
+  const pts = rows.slice(-48).map(c=>({t:c[0], p:c[4]}));
+  if(pts.length < 5){ svg.style.display='none'; return; }
+  const W=560,H=230,pl=8,pr=8,pt=28,pb=26;
+  const ref = le && le.ref_close ? le.ref_close * (le.multiplier||1) : null;
+  const vals = pts.map(p=>p.p).concat(ref!=null?[ref]:[]);
+  let mn=Math.min(...vals), mx=Math.max(...vals);
+  const pad=(mx-mn)*0.12||1; mn-=pad; mx+=pad;
+  const X=i=>pl+i*(W-pl-pr)/(pts.length-1);
+  const Y=v=>pt+(mx-v)*(H-pt-pb)/(mx-mn);
+  const line = pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.p).toFixed(1)).join(' ');
+  const area = line+` L${X(pts.length-1).toFixed(1)} ${H-pb} L${pl} ${H-pb} Z`;
+  const last = pts[pts.length-1];
+  let s = `<defs><linearGradient id="lcfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F542" stop-opacity=".22"/><stop offset="1" stop-color="#C8F542" stop-opacity="0"/></linearGradient></defs>`;
+  for(let i=1;i<=3;i++){ const y=pt+i*(H-pt-pb)/4; s+=`<line x1="${pl}" y1="${y.toFixed(1)}" x2="${W-pr}" y2="${y.toFixed(1)}" stroke="#171D23" stroke-width="1"/>`; }
+  if(ref!=null){
+    s+=`<line x1="${pl}" y1="${Y(ref).toFixed(1)}" x2="${W-pr}" y2="${Y(ref).toFixed(1)}" stroke="#6E7B8A" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+    s+=`<text x="${pl+2}" y="${(Y(ref)-6).toFixed(1)}" class="svg-label" fill="#6E7B8A">NYSE last close $${ref.toFixed(2)}</text>`;
+    s+=`<line x1="${W-pr-1}" y1="${Y(ref).toFixed(1)}" x2="${W-pr-1}" y2="${Y(last.p).toFixed(1)}" stroke="#C8F542" stroke-width="1.4" stroke-dasharray="3 3"/>`;
+  }
+  s+=`<path d="${area}" fill="url(#lcfill)"/>`;
+  s+=`<path d="${line}" stroke="#C8F542" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<circle cx="${X(pts.length-1).toFixed(1)}" cy="${Y(last.p).toFixed(1)}" r="4" fill="#C8F542" class="tk-dot"/>`;
+  s+=`<text x="${W-pr-10}" y="${Math.max(14,Y(last.p)-10).toFixed(1)}" text-anchor="end" class="svg-label" fill="#E8ECEF">${sym}x $${last.p.toFixed(2)}</text>`;
+  const fmtT = d=>`${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')} ${String(d.getUTCHours()).padStart(2,'0')}:00Z`;
+  s+=`<text x="${pl}" y="${H-8}" class="svg-label" fill="#8A949E">${fmtT(new Date(pts[0].t*1000))}</text>`;
+  s+=`<text x="${W-pr}" y="${H-8}" text-anchor="end" class="svg-label" fill="#8A949E">${fmtT(new Date(last.t*1000))}</text>`;
+  svg.innerHTML = s;
+}
+
+let REPLAY=null, replayTimer=null;
+async function loadReplay(){
+  if(REPLAY) return;
+  try{ REPLAY = await (await fetch('../data/replay.json')).json(); }catch(e){ REPLAY={}; }
+}
+
+function renderReplay(sym){
+  const svg = $('#replay-chart'); if(!svg) return;
+  const r = REPLAY && REPLAY[sym];
+  const v = $('#replay-verdict');
+  if(!r){ svg.innerHTML=''; $('#replay-sub').textContent='no replay data for this asset'; v.textContent=''; return; }
+  $('#replay-sub').textContent = `${sym} \u00b7 ${r.close.slice(0,10)} (${r.type}) \u00b7 gap ${fmtPct(r.gap)}`;
+  const closed = r.category!=='opposite';
+  v.innerHTML = `<span class="verdict ${closed?'close':'miss'}">${closed?'CLOSED':'DID NOT CLOSE'} at next open \u00b7 ratio ${r.closure_ratio.toFixed(2)}</span>`;
+  drawReplay(r, 1);
+}
+
+function drawReplay(r, prog){
+  const svg = $('#replay-chart');
+  const W=760,H=300,pl=54,pr=16,pt=30,pb=30;
+  const mult = r.multiplier||1;
+  const refLo = r.prev_close*mult, openLvl = r.open_next*mult;
+  const pts = r.path.map(p=>({t:p[0],p:p[1]}));
+  const vals = pts.map(p=>p.p).concat([refLo,openLvl]);
+  let mn=Math.min(...vals), mx=Math.max(...vals);
+  const pd=(mx-mn)*0.1||1; mn-=pd; mx+=pd;
+  const n = pts.length;
+  const upto = Math.max(2, Math.round(n*prog));
+  const X=i=>pl+i*(W-pl-pr)/(n-1);
+  const Y=v=>pt+(mx-v)*(H-pt-pb)/(mx-mn);
+  const sub = pts.slice(0,upto);
+  const line = sub.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p.p).toFixed(1)).join(' ');
+  const area = line+` L${X(upto-1).toFixed(1)} ${H-pb} L${pl} ${H-pb} Z`;
+  const last = sub[sub.length-1];
+  let s = `<defs><linearGradient id="rpfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8F542" stop-opacity=".18"/><stop offset="1" stop-color="#C8F542" stop-opacity="0"/></linearGradient></defs>`;
+  s+=`<line x1="${pl}" y1="${Y(refLo).toFixed(1)}" x2="${W-pr}" y2="${Y(refLo).toFixed(1)}" stroke="#6E7B8A" stroke-width="1.2" stroke-dasharray="4 4"/>`;
+  s+=`<text x="${pl}" y="${(Y(refLo)-6).toFixed(1)}" class="svg-label" fill="#6E7B8A">stock last close $${refLo.toFixed(2)}</text>`;
+  s+=`<path d="${area}" fill="url(#rpfill)"/>`;
+  s+=`<path d="${line}" stroke="#C8F542" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+  s+=`<circle cx="${X(upto-1).toFixed(1)}" cy="${Y(last.p).toFixed(1)}" r="4.5" fill="#C8F542"/>`;
+  if(prog>=1){
+    s+=`<circle cx="${X(n-1).toFixed(1)}" cy="${Y(openLvl).toFixed(1)}" r="5" fill="#E8ECEF"/>`;
+    s+=`<text x="${(X(n-1)-9).toFixed(1)}" y="${(Y(openLvl)+4).toFixed(1)}" text-anchor="end" class="svg-label" fill="#E8ECEF">next open $${openLvl.toFixed(2)}</text>`;
+  }
+  s+=`<text x="${pl-8}" y="${(pt+4).toFixed(1)}" text-anchor="end" class="svg-label" fill="#8A949E">$${(mx-pd).toFixed(0)}</text>`;
+  s+=`<text x="${pl-8}" y="${(H-pb).toFixed(1)}" text-anchor="end" class="svg-label" fill="#8A949E">$${(mn+pd).toFixed(0)}</text>`;
+  s+=`<text x="${pl}" y="${H-8}" class="svg-label" fill="#8A949E">${r.close.slice(5,16).replace('T',' ')} ET</text>`;
+  s+=`<text x="${W-pr}" y="${H-8}" text-anchor="end" class="svg-label" fill="#8A949E">${r.open.slice(5,16).replace('T',' ')} ET</text>`;
+  svg.innerHTML = s;
+}
+
+function playReplay(sym){
+  const r = REPLAY && REPLAY[sym]; if(!r) return;
+  if(replayTimer) cancelAnimationFrame(replayTimer);
+  if(location.search.indexOf('snap')>=0 || matchMedia('(prefers-reduced-motion: reduce)').matches){ drawReplay(r,1); return; }
+  const t0 = performance.now(), dur = 2600;
+  (function step(t){
+    const k = Math.min(1,(t-t0)/dur);
+    drawReplay(r, k<1 ? 0.03+0.97*k : 1);
+    if(k<1) replayTimer = requestAnimationFrame(step);
+  })(t0);
+}
+
+function outcomeFor(sym, ref){
+  const ev = ((DATA[sym]&&DATA[sym].events)||[]).find(e=>e.close.slice(0,10)===ref && e.closure_ratio!=null);
+  if(!ev) return {pending:true, cls:'warn', txt:'awaiting evaluation'};
+  return ev.category!=='opposite'
+    ? {cls:'close', txt:`closed at next open \u00b7 ratio ${ev.closure_ratio.toFixed(2)}`}
+    : {cls:'miss', txt:'did not close at next open'};
+}
+
+function renderAlerts(){
+  const el = $('#alert-list');
+  fetch('../data/alerts.json').then(r=>r.json()).then(rows=>{
+    rows = rows.slice().sort((a,b)=>String(b.fired_at).localeCompare(String(a.fired_at)));
+    const syms = [...new Set(rows.map(r=>r.sym))];
+    const maxg = rows.reduce((m,r)=>Math.max(m,Math.abs(r.corrected_gap_pct||0)),0);
+    $('#alert-stats').innerHTML =
+      `<div><b>${rows.length}</b><span>alerts logged</span></div>`+
+      `<div><b>${syms.length}</b><span>assets alerted</span></div>`+
+      `<div><b>${maxg?maxg.toFixed(2)+'%':'-'}</b><span>largest alert gap</span></div>`+
+      `<div><b>${rows.length?String(rows[0].fired_at).slice(0,10):'-'}</b><span>most recent</span></div>`;
+    el.innerHTML = rows.map(r=>{
+      const o = outcomeFor(r.sym, r.ref_session);
+      const cls = r.corrected_gap_pct>=0 ? 'gap-pos' : 'gap-neg';
+      const when = String(r.fired_at).slice(0,16).replace('T',' ')+' UTC';
+      return `<div class="bell-item${o.pending?' pending':''}">`+
+        `<span class="date">${when}</span><b>${r.sym}</b>`+
+        `<span class="${cls}">${fmtPct(r.corrected_gap_pct/100)}</span>`+
+        `<span class="al-out ${o.cls}">${o.txt}</span></div>`;
+    }).join('') || '<p class="hm-note">No alerts logged yet - they appear the next time update_live.py runs while an alert is active.</p>';
+  }).catch(()=>{ el.innerHTML='<p class="hm-note">No alerts logged yet - they appear the next time update_live.py runs while an alert is active.</p>'; });
+}
+
+function sparkline(sym){
+  const evs = DATA[sym].events.filter(e=>e.gap!=null).slice(-20);
+  if(!evs.length) return '<span class="hm-note">-</span>';
+  const w=96,h=28,pad=3;
+  const vals = evs.map(e=>e.gap);
+  const max = Math.max(...vals.map(Math.abs), 0.005);
+  const x = i => pad + i*(w-2*pad)/Math.max(1,vals.length-1);
+  const y = v => h/2 - (v/max)*(h/2-pad);
+  const pts = vals.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ');
+  const lastV = vals[vals.length-1];
+  const col = lastV>=0 ? '#C8F542' : '#F87171';
+  const zy = y(0).toFixed(1);
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" aria-hidden="true">`+
+    `<line x1="0" y1="${zy}" x2="${w}" y2="${zy}" stroke="#232A31" stroke-width="1" stroke-dasharray="2 3"/>`+
+    `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>`+
+    `<circle cx="${x(vals.length-1).toFixed(1)}" cy="${y(lastV).toFixed(1)}" r="2.4" fill="${col}"/></svg>`;
+}
+
+function renderSignal(){
+  const rows = Object.keys(DATA).map(liveRow).filter(r=>r.gap!=null).sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap));
+  if(!rows.length) return;
+  const top = rows[0], g = top.gap;
+  const clamp = Math.max(-0.03, Math.min(0.03, g));
+  const t = (clamp + 0.03) / 0.06;
+  const rot = (t - 0.5) * 180;
+  const needle = $('#needle'), fill = $('#gfill');
+  const still = location.search.indexOf('snap')>=0 || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const set = ()=>{ needle.style.transform = `rotate(${rot.toFixed(1)}deg)`; fill.style.strokeDasharray = `${(t*100).toFixed(1)} 100`; };
+  if(still){ set(); }
+  else { needle.style.transform = 'rotate(-90deg)'; requestAnimationFrame(()=>requestAnimationFrame(set)); }
+  const sg = $('#sig-gap');
+  sg.textContent = fmtPct(g);
+  sg.className = 'sig-big ' + (g>=0?'pos':'neg');
+  $('#sig-sub').innerHTML = `<b>${top.sym}</b> right now${top.alert?' &middot; <span class="badge">alert fired</span>':''} &middot; pool ${top.reserve==null?'-':fmtUsd(top.reserve)} &middot; click the row for the backtest`;
+}
+
+function renderHeatmap(){
+  const el = $('#heatmap'); if(!el) return;
+  const syms = Object.keys(DATA);
+  const N = 14;
+  let dates = [];
+  for(const s of syms){
+    const ds = DATA[s].events.filter(e=>e.gap!=null).map(e=>e.close.slice(0,10));
+    if(ds.length > dates.length) dates = ds;
+  }
+  dates = dates.slice(-N);
+  let html = '<div class="hm-row hm-head"><span class="hm-sym"></span>'+dates.map(d=>`<span class="hm-date">${d.slice(5)}</span>`).join('')+'</div>';
+  syms.forEach((s,si)=>{
+    const map = {};
+    DATA[s].events.forEach(e=>{ if(e.gap!=null) map[e.close.slice(0,10)] = e; });
+    html += `<div class="hm-row"><span class="hm-sym">${s}</span>`+dates.map((d,di)=>{
+      const e = map[d];
+      let bg = '#13181D', title = d + ': no data';
+      if(e){
+        const i = Math.min(1, Math.abs(e.gap)/0.02);
+        bg = e.gap>=0 ? `rgba(200,245,66,${(0.12+0.78*i).toFixed(2)})` : `rgba(248,113,113,${(0.12+0.78*i).toFixed(2)})`;
+        title = `${s} ${d}: gap ${(e.gap*100).toFixed(2)}% (${e.type})`;
+      }
+      const wk = e && e.type==='weekend' ? ' hm-wk' : '';
+      return `<span class="hm-cell${wk}" style="background:${bg};animation-delay:${si*70+di*30}ms" title="${title}"></span>`;
+    }).join('')+'</div>';
+  });
+  el.innerHTML = html;
+}
+
 function renderBoard(){
   const tb = $('#board tbody'); tb.innerHTML='';
-  const rows = Object.entries(DATA).map(([sym,r])=>{
-    const li = LIVE && LIVE.assets && LIVE.assets[sym];
-    // live corrected gap (already in %) wins; fall back to last backtest event (log fraction)
-    const gap = li && li.corrected_gap_pct!=null ? li.corrected_gap_pct/100 : null;
-    const raw = li && li.raw_gap_pct!=null ? li.raw_gap_pct/100 : null;
-    const base = li && li.baseline_premium_pct!=null ? li.baseline_premium_pct/100 : null;
-    return {sym, gap, raw, base, alert: li? !!li.alert : false,
-            reserve: li? li.reserve_usd : null, age: li? li.data_age_min : null};
-  }).sort((a,b)=>Math.abs(b.gap||0)-Math.abs(a.gap||0));
+  const rows = Object.keys(DATA).map(liveRow).sort((a,b)=>Math.abs(b.gap||0)-Math.abs(a.gap||0));
   for(const r of rows){
     const tr = document.createElement('tr'); tr.className='asset';
     const cls = r.gap==null? '' : (r.gap>=0?'gap-pos':'gap-neg');
     tr.innerHTML = `<td>${r.sym}${r.alert?' <span class="badge">alert</span>':''}</td><td class="${cls}">${r.gap==null?'-':fmtPct(r.gap)}</td>`+
+      `<td class="sparkcell">${sparkline(r.sym)}</td>`+
       `<td>${r.raw==null?'-':fmtPct(r.raw)}</td><td>${r.base==null?'-':fmtPct(r.base)}</td>`+
       `<td>${r.reserve==null?'-':fmtUsd(r.reserve)}</td><td>${r.age==null?'-':r.age+'m'}</td>`;
     tr.onclick = ()=>{ showTab('asset'); renderAsset(r.sym); };
     tb.appendChild(tr);
   }
 }
+
+function renderChips(){
+  const el = $('#asset-chips');
+  el.innerHTML='';
+  for(const sym of Object.keys(DATA)){
+    const b = document.createElement('button');
+    b.textContent = sym; b.dataset.sym = sym;
+    b.onclick = ()=>renderAsset(sym);
+    el.appendChild(b);
+  }
+}
+
+function countUp(el, target, fmt){
+  if(location.search.indexOf('snap')>=0 || matchMedia('(prefers-reduced-motion: reduce)').matches || typeof target !== 'number' || !isFinite(target)){
+    el.textContent = fmt(target); return;
+  }
+  const t0 = performance.now(), dur = 700;
+  setTimeout(()=>{ el.textContent = fmt(target); }, dur+80); // final value guaranteed even if rAF stalls
+  (function step(t){
+    const k = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-k,3);
+    el.textContent = fmt(target*e);
+    if(k<1) requestAnimationFrame(step);
+  })(t0);
+}
+
 function renderAsset(sym){
   const r = DATA[sym]; if(!r) return;
+  currentSym = sym;
+  document.querySelectorAll('#asset-chips button').forEach(b=>b.classList.toggle('on', b.dataset.sym===sym));
   $('#detail-title').textContent = sym + ' - gap closure backtest';
   const a = r.agg;
+  if(REPLAY) renderReplay(sym);
   const evs = r.events.filter(e=>e.closure_ratio!=null);
   const last = evs[evs.length-1];
   const closed = last ? last.category!=='opposite' : null;
   $('#verdict-line').innerHTML = last ?
     `<span class="verdict ${closed?'close':'miss'}">Last event (${last.type}, gap ${fmtPct(last.gap)}): ${closed?'CLOSED':'DID NOT CLOSE'} at next open (ratio ${last.closure_ratio.toFixed(2)})</span>` : '';
-  $('#kvs').innerHTML =
-    `<div><b>${a.n_usable}</b><span>events (n)</span></div>`+
-    `<div><b>${a.median_closure?a.median_closure.toFixed(2):'-'}</b><span>median closure</span></div>`+
+  const kv = $('#kvs');
+  kv.innerHTML =
+    `<div><b data-n="${a.n_usable}"></b><span>events (n)</span></div>`+
+    `<div><b data-n="${a.median_closure}"></b><span>median closure</span></div>`+
     `<div><b>${a.ci_median_closure?a.ci_median_closure.map(x=>x.toFixed(2)).join(' - '):'-'}</b><span>95% CI (bootstrap)</span></div>`+
-    `<div><b>${a.hit_rate?(a.hit_rate*100).toFixed(0)+'%':'-'}</b><span>direction hit rate</span></div>`+
+    `<div><b data-n="${a.hit_rate!=null?a.hit_rate*100:null}"></b><span>direction hit rate</span></div>`+
     `<div><b>${a.ci_hit_rate?a.ci_hit_rate.map(x=>(x*100).toFixed(0)+'%').join(' - '):'-'}</b><span>CI hit rate</span></div>`+
-    `<div><b>${a.median_net_edge_bp!=null?a.median_net_edge_bp.toFixed(0)+'bp':'-'}</b><span>median net edge after 30bp cost</span></div>`+
+    `<div><b data-n="${a.median_net_edge_bp}"></b><span>median net edge after 30bp cost</span></div>`+
     `<div><b>${a.n_tradable}/${a.n_usable}</b><span>tradable events</span></div>`;
+  const bs = kv.querySelectorAll('b[data-n]');
+  countUp(bs[0], a.n_usable, v=>Math.round(v));
+  countUp(bs[1], a.median_closure, v=>v==null?'-':v.toFixed(2));
+  countUp(bs[2], a.hit_rate!=null?a.hit_rate*100:null, v=>v==null?'-':Math.round(v)+'%');
+  countUp(bs[3], a.median_net_edge_bp, v=>v==null?'-':Math.round(v)+'bp');
+
   charts.forEach(c=>c.destroy()); charts=[];
-  // timeline: gap vs r_open per event
+  const noAnim = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mono = {family:"'IBM Plex Mono', monospace", size:11};
+  const grid = {color:'#1B2127'};
   const labels = evs.map(e=>e.close.slice(0,10));
   charts.push(new Chart($('#timeline'), {type:'bar', data:{labels, datasets:[
-    {label:'corrected gap', data:evs.map(e=>e.gap*100), backgroundColor:'#58a6ff'},
-    {label:'open move', data:evs.map(e=>e.r_open*100), backgroundColor:'#3fb950'}]},
-    options:{plugins:{title:{display:true,text:'Corrected gap vs next-open move (%)'}}, scales:{y:{ticks:{color:'#8b949e'}},x:{ticks:{color:'#8b949e',maxTicksLimit:12}}}}}));
-  // distribution: categories + buckets
+    {label:'corrected gap', data:evs.map(e=>e.gap*100), backgroundColor:'#6E7B8A'},
+    {label:'open move', data:evs.map(e=>e.r_open*100), backgroundColor:'#C8F542'}]},
+    options:{animation: noAnim ? false : undefined, maintainAspectRatio:false, plugins:{title:{display:true,text:'Corrected gap vs next-open move (%)',color:'#8A949E',font:mono},
+      legend:{labels:{color:'#8A949E',font:mono}}},
+      scales:{y:{ticks:{color:'#8A949E',font:mono},grid},x:{ticks:{color:'#8A949E',maxTicksLimit:12,font:mono},grid:{display:false}}}}}));
   const cats = a.categories||{};
-  charts.push(new Chart($('#dist'), {type:'doughnut', data:{labels:Object.keys(cats),
-    datasets:[{data:Object.values(cats), backgroundColor:['#3fb950','#58a6ff','#d29922','#f85149']}]},
-    options:{plugins:{title:{display:true,text:'Closure categories (undershoot/matched/overshoot/opposite)'}}}}));
-  // venue panel
+  const catOrder = ['matched','overshoot','undershoot','opposite'].filter(k=>k in cats);
+  Object.keys(cats).forEach(k=>{ if(!catOrder.includes(k)) catOrder.push(k); });
+  const catColor = {matched:'#C8F542', overshoot:'#4ADE80', undershoot:'#6E7B8A', opposite:'#F87171'};
+  const pts = evs.map(e=>({x:e.gap*100, y:e.closure_ratio}));
+  const pcols = evs.map(e=>catColor[e.category]||'#8A949E');
+  const xs = pts.map(p=>p.x), gmin=Math.min(...xs), gmax=Math.max(...xs);
+  charts.push(new Chart($('#scatter'), {data:{datasets:[
+    {type:'scatter', data:pts, pointBackgroundColor:pcols, pointRadius:4.5, pointBorderColor:'#0A0C0E', pointBorderWidth:1},
+    {type:'line', data:[{x:gmin,y:1},{x:gmax,y:1}], borderColor:'#6E7B8A', borderDash:[4,4], borderWidth:1, pointRadius:0}
+  ]},
+    options:{animation: noAnim ? false : undefined, maintainAspectRatio:false, plugins:{title:{display:true,text:'Gap size vs closure ratio - one dot per event, color = category',color:'#8A949E',font:mono},
+      legend:{display:false}},
+      scales:{x:{title:{display:true,text:'corrected gap (%)',color:'#8A949E',font:mono},ticks:{color:'#8A949E',font:mono},grid},
+        y:{title:{display:true,text:'closure ratio (1.0 = fully closed)',color:'#8A949E',font:mono},ticks:{color:'#8A949E',font:mono},grid}}}}));
+  charts.push(new Chart($('#dist'), {type:'doughnut', data:{labels:catOrder,
+    datasets:[{data:catOrder.map(k=>cats[k]), backgroundColor:catOrder.map(k=>catColor[k]||'#8A949E'), borderColor:'#12161A', borderWidth:3}]},
+    options:{animation: noAnim ? false : undefined, maintainAspectRatio:false, plugins:{title:{display:true,text:'Closure categories (undershoot/matched/overshoot/opposite)',color:'#8A949E',font:mono},
+      legend:{labels:{color:'#8A949E',font:mono}}}}}));
   renderVenues(sym);
 }
+
 function renderVenues(sym){
   const tb = $('#venues tbody'); tb.innerHTML='';
   const v = LIVE && LIVE.venues && LIVE.venues[sym];
@@ -78,29 +421,82 @@ function renderVenues(sym){
     const share = tot? (p.vol_h24||0)/tot : 0;
     const tr=document.createElement('tr');
     tr.innerHTML = `<td>${p.name}</td><td>${p.dex}</td><td>${fmtUsd(p.reserve_usd||0)}</td><td>${fmtUsd(p.vol_h24||0)}</td><td>${((p.vol_share!=null?p.vol_share:share)*100).toFixed(0)}%</td>`+
-      `<td>${p.selected?'<b>selected</b>':''} ${v.single_point_of_failure && p.selected?'<span class="badge">single point of failure</span>':''}</td>`;
+      `<td>${p.selected?'<b style="color:var(--lime)">selected</b>':''} ${v.single_point_of_failure && p.selected?'<span class="badge warn">single point of failure</span>':''}</td>`;
     tb.appendChild(tr);
   }
   $('#venue-note').textContent = `Selected pool = highest reserve above $50k floor with recent trades. Mapping confidence: ${v.confidence}. Volume = visible onchain volume, not executable depth.`;
 }
+
+function canon(v){
+  if(Array.isArray(v)) return '['+v.map(canon).join(',')+']';
+  if(v && typeof v==='object') return '{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';
+  return JSON.stringify(v);
+}
+
+async function verifyBell(date, el){
+  el.textContent = 'verifying...'; el.className = 'al-out warn';
+  try{
+    const snap = await (await fetch('../data/bell/'+date+'.json')).json();
+    const claimed = snap.sha256;
+    const body = {...snap}; delete body.sha256;
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canon(body)));
+    const got = [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+    if(got === claimed){ el.textContent = 'verified on-device: sha256 matches the memo'; el.className = 'al-out close'; }
+    else { el.textContent = 'MISMATCH: recomputed hash differs'; el.className = 'al-out miss'; }
+  }catch(e){ el.textContent = 'snapshot not available to verify'; el.className = 'al-out warn'; }
+}
+
 function renderBell(){
   const el = $('#bell-list');
   fetch('../data/bells.json').then(r=>r.json()).then(b=>{
-    el.innerHTML = b.map(x=>`<p>${x.date}: ${x.missed?'<span class="badge">missed</span>':'memo'} ${x.explorer?`<a href="${x.explorer}">explorer</a>`:''} hash ${x.hash?x.hash.slice(0,12)+'...':''}</p>`).join('') || '<p>No bells yet.</p>';
-  }).catch(()=>{ el.innerHTML='<p>No bells yet. Module activates after devnet wallet funding.</p>'; });
+    const posted = b.filter(x=>!x.missed).length, missed = b.length - posted;
+    const stats = $('#bell-stats');
+    if(stats) stats.innerHTML =
+      `<div><b>${posted}</b><span>bells posted</span></div>`+
+      `<div><b>${missed}</b><span>missed</span></div>`+
+      `<div><b>${b.length?b[b.length-1].date:'-'}</b><span>first bell</span></div>`+
+      `<div><b>devnet</b><span>network</span></div>`;
+    el.innerHTML = b.map(x=>
+      `<div class="bell-item${x.missed?' missed':''}"><span class="date">${x.date}</span>`+
+      `${x.missed?'<span class="badge warn">missed</span>':'<span class="badge">memo</span>'}`+
+      `${x.explorer?`<a href="${x.explorer}">explorer</a>`:''}`+
+      `<span class="hash">hash ${x.hash?x.hash.slice(0,12)+'...':''}</span>`+
+      `${x.missed?'':`<button class="vbtn" data-date="${x.date}">verify</button><span class="al-out" id="vres-${x.date}"></span>`}</div>`
+    ).join('') || '<p class="hm-note">No bells yet.</p>';
+    el.querySelectorAll('.vbtn').forEach(btn=>{
+      btn.onclick = ()=>verifyBell(btn.dataset.date, $('#vres-'+btn.dataset.date));
+    });
+    if(document.documentElement.classList.contains('snap')){ const b0 = el.querySelector('.vbtn'); if(b0) b0.click(); }
+  }).catch(()=>{ el.innerHTML='<p class="hm-note">No bells yet. Module activates after devnet wallet funding.</p>'; });
 }
+
 function showTab(t){
-  $('#tab-board').className = t==='board'?'on':'';
-  $('#tab-asset').className = t==='asset'?'on':'';
-  $('#tab-bell').className = t==='bell'?'on':'';
-  $('#board-panel').classList.toggle('hidden', t==='bell');
-  $('#detail-panel').classList.toggle('hidden', t==='bell');
+  $('#tab-board').classList.toggle('on', t==='board');
+  $('#tab-asset').classList.toggle('on', t==='asset');
+  $('#tab-alerts').classList.toggle('on', t==='alerts');
+  $('#tab-bell').classList.toggle('on', t==='bell');
+  $('#board-panel').classList.toggle('hidden', t!=='board');
+  $('#detail-panel').classList.toggle('hidden', t!=='asset');
+  $('#alerts-panel').classList.toggle('hidden', t!=='alerts');
   $('#bell-panel').classList.toggle('hidden', t!=='bell');
-  document.querySelector('main').style.gridTemplateColumns = t==='bell' ? '1fr' : '340px 1fr';
+  document.querySelector('.hero').classList.toggle('mini', t!=='board');
   if(t==='bell') renderBell();
-  if(t==='asset') $('#detail-panel').scrollIntoView({behavior:'smooth', block:'start'});
+  if(t==='alerts') renderAlerts();
+  if(t==='asset' && !currentSym){ const first=Object.keys(DATA)[0]; if(first) renderAsset(first); }
+  try{ history.replaceState(null,'','#'+t); }catch(e){}
+  window.scrollTo({top:0, behavior:'smooth'});
 }
+
+function observeReveals(){
+  const io = new IntersectionObserver(es=>{
+    es.forEach(e=>{ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:.12});
+  document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+}
+
 $('#tab-board').onclick=()=>showTab('board');
 $('#tab-asset').onclick=()=>showTab('asset');
+$('#tab-alerts').onclick=()=>showTab('alerts');
 $('#tab-bell').onclick=()=>showTab('bell');
+$('#replay-play').onclick=()=>playReplay(currentSym);
 boot();
