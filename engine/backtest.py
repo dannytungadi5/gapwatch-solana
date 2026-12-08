@@ -102,6 +102,8 @@ def run_backtest(hourly, minute, av_daily, start, end, m=1.0, cost_bp=30.0, mult
             ev['category'] = ('opposite' if cr < 0 else 'undershoot' if cr < 0.8
                               else 'matched' if cr <= 1.2 else 'overshoot')
             ev['hit'] = (r_open * ev['gap']) > 0
+            # net_edge_bp = gap size after the cost haircut: an upper bound on
+            # opportunity, NOT a realized return (see README honest limits).
             ev['net_edge_bp'] = (abs(ev['gap']) - cost_bp/1e4) * 1e4
             ev['tradable'] = ev['net_edge_bp'] > 0
         events.append(ev)

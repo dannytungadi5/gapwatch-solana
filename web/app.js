@@ -154,7 +154,7 @@ function drawLiveChart(sym, rows, le){
   s+=`<path d="${area}" fill="url(#lcfill)"/>`;
   s+=`<path d="${line}" stroke="#C8F542" stroke-width="2.2" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
   s+=`<circle cx="${X(pts.length-1).toFixed(1)}" cy="${Y(last.p).toFixed(1)}" r="4" fill="#C8F542" class="tk-dot"/>`;
-  s+=`<text x="${W-pr-10}" y="${Math.max(14,Y(last.p)-10).toFixed(1)}" text-anchor="end" class="svg-label" fill="#E8ECEF">${sym}x $${last.p.toFixed(2)}</text>`;
+  s+=`<text x="${W-pr-10}" y="${Math.max(14,Y(last.p)-10).toFixed(1)}" text-anchor="end" class="svg-label" fill="#E8ECEF">${esc(sym)}x $${last.p.toFixed(2)}</text>`;
   const fmtT = d=>`${String(d.getUTCMonth()+1).padStart(2,'0')}-${String(d.getUTCDate()).padStart(2,'0')} ${String(d.getUTCHours()).padStart(2,'0')}:00Z`;
   s+=`<text x="${pl}" y="${H-8}" class="svg-label" fill="#8A949E">${fmtT(new Date(pts[0].t*1000))}</text>`;
   s+=`<text x="${W-pr}" y="${H-8}" text-anchor="end" class="svg-label" fill="#8A949E">${fmtT(new Date(last.t*1000))}</text>`;
@@ -515,13 +515,13 @@ function renderBell(){
       `<div><b>${firstReal?firstReal.date:'-'}</b><span>first bell</span></div>`+
       `<div><b>devnet</b><span>network</span></div>`;
     el.innerHTML = [...b].reverse().map(x=>
-      `<div class="bell-item${x.missed?' missed':''}"><span class="date">${x.date}</span>`+
+      `<div class="bell-item${x.missed?' missed':''}"><span class="date">${esc(x.date)}</span>`+
       `${x.missed?'<span class="badge warn">missed</span>':(x.misfire?'':'<span class="badge">memo</span>')}`+
       `${x.misfire?'<span class="badge warn">misfire - empty snapshot bug</span>':''}`+
       `${x.superseded?'<span class="badge warn">superseded</span>':''}`+
       `${x.explorer?`<a href="${esc(x.explorer)}" rel="noopener">explorer</a>`:''}`+
       `<span class="hash">hash ${x.hash?x.hash.slice(0,12)+'...':''}</span>`+
-      `${(x.missed||x.misfire)?'':`<button class="vbtn" data-date="${x.date}">verify</button><span class="al-out" id="vres-${x.date}"></span>`}</div>`
+      `${(x.missed||x.misfire)?'':`<button class="vbtn" data-date="${esc(x.date)}">verify</button><span class="al-out" id="vres-${esc(x.date)}"></span>`}</div>`
     ).join('') || '<p class="hm-note">No bells yet.</p>';
     el.querySelectorAll('.vbtn').forEach(btn=>{
       btn.onclick = ()=>verifyBell(btn.dataset.date, $('#vres-'+btn.dataset.date));

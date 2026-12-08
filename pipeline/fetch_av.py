@@ -3,19 +3,27 @@
 Caches to data/raw/av_{SYM}.json."""
 import json, os, time, urllib.request, urllib.parse
 OUT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-def load_key():
-    if os.environ.get('ALPHAVANTAGE_API_KEY'): return os.environ['ALPHAVANTAGE_API_KEY'].strip()
-    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
-        k = open(sys.argv[1]).read().strip()
-        if not k: raise SystemExit('Keyfile is empty: ' + sys.argv[1])
-        return k
-    try:
-        env = dict(l.split('=',1) for l in open(f'{OUT}/.env').read().splitlines() if '=' in l)
-        k = env['ALPHAVANTAGE_API_KEY'].strip()
-        if not k: raise SystemExit('ALPHAVANTAGE_API_KEY is empty in .env')
-        return k
-    except FileNotFoundError:
+def load_key(env_var=None, argv=None, env_path=None):
+    '''Resolve the Alpha Vantage key: env var, then keyfile argument, then .env.
+    Rejects empty/whitespace values and anything with unexpected characters.'''
+    import re
+    env_var = os.environ.get('ALPHAVANTAGE_API_KEY') if env_var is None else env_var
+    argv = sys.argv if argv is None else argv
+    env_path = f'{OUT}/.env' if env_path is None else env_path
+    k = None
+    if env_var and env_var.strip(): k = env_var.strip()
+    elif len(argv) > 1 and os.path.exists(argv[1]): k = open(argv[1]).read().strip()
+    else:
+        try:
+            env = dict(l.split('=',1) for l in open(env_path).read().splitlines() if '=' in l)
+            k = (env.get('ALPHAVANTAGE_API_KEY') or '').strip()
+        except FileNotFoundError:
+            pass
+    if not k:
         raise SystemExit('No Alpha Vantage key: set ALPHAVANTAGE_API_KEY, pass a keyfile, or create .env (see .env.example)')
+    if not re.fullmatch(r'[A-Za-z0-9]{8,64}', k):
+        raise SystemExit('Alpha Vantage key has an unexpected format (expected 8-64 alphanumerics)')
+    return k
 import sys
 KEY=load_key()
 uni=json.load(open(f'{OUT}/config/universe.json'))

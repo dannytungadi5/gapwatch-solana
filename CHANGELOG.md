@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.7.7] - 2026-12-08 (late night, third re-audit pass)
+
+Fourth external review round (both reviewers re-audited v0.7.5; all findings Low).
+Verified per claim against code before fixing. Tag v0.7.4 was skipped (numbering
+reserved for the bell release, which moved to v0.7.8).
+
+### Fixed
+- Last raw interpolation: asset symbol in the live-chart SVG label now esc()'d
+- Bell log: esc() on the entry date (text, data-date, element id)
+- og:description no longer says "Measured live" (matches the meta description)
+- README CSP note now covers card.html (unsafe-inline scripts, inline renderer)
+  and the Google Fonts origins
+- fetch_av load_key: strips before checks, rejects whitespace-only keys and
+  unexpected formats, refactored to be testable (injectable env/argv/path)
+- README documents the test command (stdlib unittest, no pytest)
+- New tests/test_fetch_av.py: 8 tests for load_key (env, keyfile, .env, missing,
+  whitespace, bad format) - 21/21 pass
+- Evidence "plausible" block: "around or above 1.0 in point estimates; bootstrap
+  intervals include 1.0 for NVDA and CRCL" (matches backtest_results.json)
+- backtest.py: comment that net_edge_bp is gap size after cost, an upper bound
+  on opportunity, not a realized return
+
 ## [0.7.5] - 2026-12-08 (night, second re-audit pass)
 
 Third external review round (both reviewers re-audited v0.7.3). Every finding was
