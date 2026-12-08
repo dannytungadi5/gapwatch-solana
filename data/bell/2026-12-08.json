@@ -1,0 +1,10 @@
+{
+  "chain": "solana-devnet",
+  "session_date_utc": "2026-12-08",
+  "built_at_utc": "2026-12-08T07:01:22+00:00",
+  "asset_count": 5,
+  "largest_corrected_gap": null,
+  "gaps": [],
+  "source": "data/live.json (CoinGecko API onchain data)",
+  "sha256": "d62f9b15fa7033c4fea27b0adfd54eafcacbe1898c9fb1679f76bf33b7f655d3"
+}
