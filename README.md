@@ -76,6 +76,8 @@ Closing Bell: one notarized memo transaction per trading day on Solana devnet.
 - Reference daily series covers ~100 days on the free tier.
 - Issuer multipliers (corporate actions) are applied per event from the issuer's official multiplier history.
 - "Gap size after 30bp cost" (hero/Evidence tiles) is the size of the gap minus a cost haircut - an upper bound on opportunity, not a realized return. A simplified realized model (enter at the pre-open token price in the gap direction, exit at the next open, less 30bp) has a negative median for all five assets in the current window.
+- Snapshots and bells are currently refreshed/sent manually (hourly during the hackathon, one bell per trading day at the close). Automation is post-deadline work.
+- The CSP is a meta tag: frame-ancestors and report-uri need HTTP headers, which GitHub Pages cannot set; style-src keeps 'unsafe-inline' for inline SVG attributes. Scripts are self-only, connections self + devnet RPC.
 - This is measurement, not advice: no order execution, no signals, no price predictions.
 
 Built from 1 Dec 2026 for the Superteam x CoinGecko Long Tail hackathon, Trading & Financial Markets track. [Data by CoinGecko API](https://www.coingecko.com/en/api).

@@ -305,13 +305,13 @@ function renderHeatmap(){
   syms.forEach((s,si)=>{
     const map = {};
     DATA[s].events.forEach(e=>{ if(e.gap!=null) map[e.close.slice(0,10)] = e; });
-    html += `<div class="hm-row"><span class="hm-sym">${s}</span>`+dates.map((d,di)=>{
+    html += `<div class="hm-row"><span class="hm-sym">${esc(s)}</span>`+dates.map((d,di)=>{
       const e = map[d];
       let bg = '#13181D', title = d + ': no data';
       if(e){
         const i = Math.min(1, Math.abs(e.gap)/0.02);
         bg = e.gap>=0 ? `rgba(200,245,66,${(0.12+0.78*i).toFixed(2)})` : `rgba(248,113,113,${(0.12+0.78*i).toFixed(2)})`;
-        title = `${s} ${d}: gap ${(e.gap*100).toFixed(2)}% (${e.type})`;
+        title = `${esc(s)} ${esc(d)}: gap ${(e.gap*100).toFixed(2)}% (${esc(e.type)})`;
       }
       const wk = e && e.type==='weekend' ? ' hm-wk' : '';
       return `<span class="hm-cell${wk}" style="background:${bg};animation-delay:${si*70+di*30}ms" title="${title}"></span>`;
@@ -433,7 +433,7 @@ function renderVenues(sym){
       `<td>${p.selected?'<b style="color:var(--lime)">selected</b>':''} ${v.single_point_of_failure && p.selected?'<span class="badge warn">single point of failure</span>':''}</td>`;
     tb.appendChild(tr);
   }
-  $('#venue-note').textContent = `Share = split across the ${v.pools.length} pools listed for this contract, not global market share. Selected pool = highest reserve above $50k floor with recent trades. Mapping confidence: ${v.confidence}. Volume = visible onchain volume, not executable depth.`;
+  $('#venue-note').textContent = `Share = split across the ${v.pools.length} pools listed for this contract (rounded, may total 99-101%), not global market share. Selected pool = highest reserve above $50k floor with recent trades. Mapping confidence: ${v.confidence}. Volume = visible onchain volume, not executable depth.`;
 }
 
 function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -496,7 +496,7 @@ async function verifyBell(date, el){
         if(onchain){ el.textContent = 'MISMATCH: on-chain memo carries a different hash'; el.className = 'al-out miss'; return; }
       }catch(e){ /* RPC unreachable: fall through to repo-log result */ }
     }
-    el.textContent = 'verified on-device: sha256 matches the bell log (chain read unavailable)'; el.className = 'al-out close';
+    el.textContent = 'unverified: hash matches the bell log, but the chain read is unavailable - try again'; el.className = 'al-out warn';
   }catch(e){ el.textContent = 'snapshot not available to verify'; el.className = 'al-out warn'; }
 }
 
@@ -516,10 +516,10 @@ function renderBell(){
       `<div><b>devnet</b><span>network</span></div>`;
     el.innerHTML = [...b].reverse().map(x=>
       `<div class="bell-item${x.missed?' missed':''}"><span class="date">${x.date}</span>`+
-      `${x.missed?'<span class="badge warn">missed</span>':'<span class="badge">memo</span>'}`+
+      `${x.missed?'<span class="badge warn">missed</span>':(x.misfire?'':'<span class="badge">memo</span>')}`+
       `${x.misfire?'<span class="badge warn">misfire - empty snapshot bug</span>':''}`+
       `${x.superseded?'<span class="badge warn">superseded</span>':''}`+
-      `${x.explorer?`<a href="${x.explorer}">explorer</a>`:''}`+
+      `${x.explorer?`<a href="${esc(x.explorer)}" rel="noopener">explorer</a>`:''}`+
       `<span class="hash">hash ${x.hash?x.hash.slice(0,12)+'...':''}</span>`+
       `${(x.missed||x.misfire)?'':`<button class="vbtn" data-date="${x.date}">verify</button><span class="al-out" id="vres-${x.date}"></span>`}</div>`
     ).join('') || '<p class="hm-note">No bells yet.</p>';

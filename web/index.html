@@ -6,7 +6,7 @@
 <!-- CSP via meta tag: frame-ancestors and report-uri cannot be set here (header-only directives); style-src keeps 'unsafe-inline' for inline SVG attributes. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://api.devnet.solana.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>GapWatch - 24/7 tokenized stocks vs Wall Street</title>
-<meta name="description" content="Do 24/7 tokenized-stock gaps on Solana close at the next Wall Street open? GapWatch measures it, live and historically.">
+<meta name="description" content="Do 24/7 tokenized-stock gaps on Solana close at the next Wall Street open? GapWatch measures it from hourly snapshots and history.">
 <meta property="og:title" content="GapWatch - Wall Street sleeps. These tokens don't.">
 <meta property="og:description" content="Do 24/7 tokenized-stock gaps on Solana close at the next Wall Street open? Measured live and historically, notarized daily on Solana devnet.">
 <meta property="og:type" content="website">
@@ -95,7 +95,7 @@
         <circle cx="110" cy="112" r="6" fill="#E8ECEF"/>
       </svg>
       <div class="sig-meta">
-        <div class="kicker">LIVE SIGNAL &middot; LARGEST CORRECTED GAP</div>
+        <div class="kicker">TOP OF SNAPSHOT &middot; LARGEST CORRECTED GAP</div>
         <div class="sig-big" id="sig-gap">&mdash;</div>
         <div class="sig-sub" id="sig-sub"></div>
       </div>
@@ -131,7 +131,7 @@
     <div class="chips" id="asset-chips"></div>
     <h3 id="detail-title" class="detail-title">Pick an asset</h3>
     <div class="ev-note">
-      <div><b>Why the number is plausible</b><span>closure holds across assets and session types (overnight, weekend), with bootstrap confidence intervals shown per asset.</span></div>
+      <div><b>Why the number is plausible</b><span>median closure above 1.0 for the three single stocks (NVDA, TSLA, CRCL), consistent across overnight and weekend types, with bootstrap confidence intervals per asset. Weaker for SPY (0.93) and MSFT (0.79); n is small.</span></div>
       <div><b>Where it can go wrong</b><span>small n per asset, one hourly token series, Wall Street prices from a single free API, and gap-after-cost is opportunity, not a realized return.</span></div>
     </div>
     <div id="verdict-line"></div>
@@ -218,7 +218,7 @@
   <span class="sep">&middot;</span>
   <a href="https://github.com/dannytungadi5/gapwatch-solana">github.com/dannytungadi5/gapwatch-solana</a>
   <span class="sep">&middot;</span>
-  <a href="share/card-latest.png">share card (PNG)</a> &middot; v0.7.3
+  <a href="share/card-latest.png">share card (PNG)</a> &middot; v0.7.5
 </footer>
 
 <script src="app.js"></script>

@@ -1,4 +1,7 @@
 # Runtime uses Python 3.10+ stdlib only for the data pipeline.
+# Tests also use only the stdlib: run `python3 -m unittest discover -s tests -q` (no pytest needed).
+# Note: exact pins below, no hashes; transitive deps float. These two packages are
+# used only by the devnet bell sender, never by the public site.
 # Closing Bell sender (pipeline/closing_bell.py send) additionally needs
 # (exact pins of the versions in use):
 solana==0.38.0

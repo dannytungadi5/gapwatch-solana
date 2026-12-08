@@ -5,7 +5,7 @@ import os
 import sys
 import unittest
 
-sys.path.insert(0, os.path.expanduser('~/gapwatch-solana'))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from engine.backtest import run_backtest
 from engine.session_calendar import NY, day_kind, event_type, list_events, session_bounds
 

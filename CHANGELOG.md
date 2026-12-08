@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.7.5] - 2026-12-08 (night, second re-audit pass)
+
+Third external review round (both reviewers re-audited v0.7.3). Every finding was
+verified against code and data before fixing; invalid ones were not changed.
+
+### Fixed
+- tests/test_engine.py: last hardcoded home path removed (derives from __file__)
+- Bell log: misfire rows no longer carry the green "memo" badge
+- verifyBell: a failed chain read no longer shows green "verified" styling -
+  it now reports "unverified: hash matches the bell log, chain read unavailable"
+  in warn styling (honesty fix)
+- esc() on the last raw interpolations: heatmap row labels and cell titles,
+  explorer href in the bell log
+- "LIVE SIGNAL" kicker renamed "TOP OF SNAPSHOT"; meta description no longer
+  says "live"
+- Evidence "plausible" block calibrated to the numbers: closure above 1.0 for
+  the three single stocks, weaker for SPY (0.93) and MSFT (0.79), n small
+- Share card numbers now labeled "CORRECTED GAP VS NYSE LAST CLOSE"
+- fetch_av validates keys from the keyfile argument and .env (empty = clear error)
+- requirements.txt: notes that tests are stdlib unittest (no pytest), pins have
+  no hashes and transitive deps float - bell-sender-only packages
+- README: documents the meta-CSP limits and that snapshots/bells are currently
+  manual (hourly, one bell per close); venue note discloses share rounding
+
+### Not changed (reviewed, rejected)
+- Commit author metadata: the persona name + GitHub noreply is intended
+- pytest added to requirements: not needed, tests use stdlib unittest
+- Lockfile/hashes: accepted risk for a devnet-only sender, documented instead
+
 ## [0.7.3] - 2026-12-08 (late night)
 
 Second external review pass (re-audits by the same two reviewers). All verified

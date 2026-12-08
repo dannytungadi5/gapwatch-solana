@@ -5,10 +5,15 @@ import json, os, time, urllib.request, urllib.parse
 OUT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 def load_key():
     if os.environ.get('ALPHAVANTAGE_API_KEY'): return os.environ['ALPHAVANTAGE_API_KEY'].strip()
-    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]): return open(sys.argv[1]).read().strip()
+    if len(sys.argv) > 1 and os.path.exists(sys.argv[1]):
+        k = open(sys.argv[1]).read().strip()
+        if not k: raise SystemExit('Keyfile is empty: ' + sys.argv[1])
+        return k
     try:
         env = dict(l.split('=',1) for l in open(f'{OUT}/.env').read().splitlines() if '=' in l)
-        return env['ALPHAVANTAGE_API_KEY'].strip()
+        k = env['ALPHAVANTAGE_API_KEY'].strip()
+        if not k: raise SystemExit('ALPHAVANTAGE_API_KEY is empty in .env')
+        return k
     except FileNotFoundError:
         raise SystemExit('No Alpha Vantage key: set ALPHAVANTAGE_API_KEY, pass a keyfile, or create .env (see .env.example)')
 import sys
