@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.9] - 2026-12-09 (Closing Bell, session 2026-12-08)
+
+First valid bell. Snapshot built 21:15:09 UTC (after the 21:00 UTC close),
+5 assets, largest corrected gap MSFT +2.436%; SHA-256 posted as a devnet memo.
+The 2026-12-08 misfire entry (empty snapshot bug, v0.7.2) is marked superseded
+and kept visible in the log.
+
+### Fixed
+- Bell tab now says bells are sent manually at each close; automation is
+  post-hackathon work
+
 ## [0.7.8] - 2026-12-08 (late night, post-v0.7.7 re-audit)
 
 Both reviewers re-audited v0.7.7 (8.1/10). Four findings, all verified in code,
