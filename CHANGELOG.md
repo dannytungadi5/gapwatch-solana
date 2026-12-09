@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.11] - 2026-12-09 (explicit own-computation notice)
+
+### Changed
+- Footer now states explicitly that gap metrics, closure statistics and alert
+  labels are computed by GapWatch from CoinGecko API data and are not
+  CoinGecko API fields (previously only implied by the hero copy), following
+  the practice the Long Tail Builder Kit trading recipe models.
+
 ## [0.7.10] - 2026-12-09 (audit fix N1 + live refresh)
 
 ### Fixed
