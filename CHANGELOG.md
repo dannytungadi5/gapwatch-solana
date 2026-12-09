@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.7.12] - 2026-12-09 (own-computation notice in hero)
+
+### Changed
+- Hero lede now states explicitly that scores, labels and verdicts shown are
+  computed by GapWatch from CoinGecko market data and are GapWatch's own,
+  not CoinGecko fields or ratings (Long Tail Builder Kit KIT.md section 5:
+  "Any scores, labels or trading decisions you compute are yours, not
+  Coingecko fields. Say so in the UI."). The footer notice from v0.7.11
+  stays. No data, metrics or layout changes beyond this one sentence.
+
 ## [0.7.11] - 2026-12-09 (explicit own-computation notice)
 
 ### Changed
