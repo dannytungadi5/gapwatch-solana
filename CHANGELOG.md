@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.10] - 2026-12-09 (audit fix N1 + live refresh)
+
+### Fixed
+- Alert log refresh bug (audit finding N1): when an alert record for an asset
+  and reference session already existed, update_live.py refreshed only
+  last_seen and corrected_gap_pct. raw_gap_pct (and reserve_usd,
+  session_status) stayed at the values from the first fire, so alerts.json
+  drifted from live.json (e.g. MSFT raw 1.019 vs live 2.545 on 2026-12-08).
+  Re-fires now update all current-state fields; raw_gap_pct in alerts.json
+  matches live.json again.
+- Refreshed data/live.json + data/alerts.json with current CoinGecko prices
+  (audit finding F2: live snapshot was from 2026-12-08T21:14Z).
+
 ## [0.7.9] - 2026-12-09 (Closing Bell, session 2026-12-08)
 
 First valid bell. Snapshot built 21:15:09 UTC (after the 21:00 UTC close),

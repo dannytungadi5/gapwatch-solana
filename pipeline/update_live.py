@@ -118,6 +118,9 @@ for a in uni['assets']:
         else:
             rec['last_seen'] = now.isoformat()
             rec['corrected_gap_pct'] = entry['corrected_gap_pct']
+            rec['raw_gap_pct'] = entry['raw_gap_pct']
+            rec['reserve_usd'] = entry.get('reserve_usd')
+            rec['session_status'] = live['session']['status']
         alerts.sort(key=lambda r: r['fired_at'])
         json.dump(alerts, open(alerts_path, 'w'), indent=1)
     print(f"{sym}: px={price_now:.2f} raw={entry['raw_gap_pct']}% base={entry['baseline_premium_pct']} corr={entry['corrected_gap_pct']}% age={entry['data_age_min']}m")
