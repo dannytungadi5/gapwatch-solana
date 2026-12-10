@@ -209,7 +209,7 @@
 
     <div class="kicker bell-log-kicker">BELL LOG</div>
     <div id="bell-list" class="bell-list timeline"></div>
-    <div class="src">TESTNET. One memo transaction per trading day at the NYSE close (16:00 ET / 13:00 early): session date, asset count, largest corrected gap, SHA-256 of the canonical snapshot. Snapshot lives in this repo; the memo notarizes it. A missed bell is shown as missed. Bells are currently sent manually at each close; automation is post-hackathon work. <strong>verify</strong> recomputes the SHA-256 from the repo snapshot in your browser, then reads the memo transaction from public devnet RPC and compares the hashes &mdash; no server of ours involved.</div>
+    <div class="src">TESTNET. One memo transaction per trading day at the NYSE close (16:00 ET / 13:00 early): session date, asset count, largest corrected gap, SHA-256 of the canonical snapshot. Snapshot lives in this repo; the memo notarizes it. A missed bell is shown as missed. The bell is built and anchored automatically by the daily refresh workflow (00:20 UTC, through 14 December 2026). <strong>verify</strong> recomputes the SHA-256 from the repo snapshot in your browser, then reads the memo transaction from public devnet RPC and compares the hashes &mdash; no server of ours involved.</div>
   </section>
 </main>
 
