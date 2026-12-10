@@ -1,0 +1,105 @@
+name: daily data refresh
+
+# Refreshes the public snapshot data used by the site:
+#   data/raw/av_*.json      reference daily series (Alpha Vantage)
+#   data/live.json          session status, prices, raw/corrected gaps, venue panel
+#   data/raw/*_hourly.json  hourly cache for the asset detail chart
+# data/backtest_results.json and data/replay.json are not touched: the headline
+# backtest stays exactly as it was at submission.
+
+on:
+  schedule:
+    - cron: '20 0 * * *'   # 00:20 UTC daily, ~3h after the US cash close
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check refresh window
+        id: window
+        run: |
+          today=$(date -u +%Y-%m-%d)
+          if [[ "$today" > "2026-12-15" ]]; then
+            echo "Past 2026-12-15 UTC: data is frozen, nothing to do."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        if: steps.window.outputs.run == 'true'
+
+      - uses: actions/setup-python@v5
+        if: steps.window.outputs.run == 'true'
+        with:
+          python-version: '3.12'
+
+      - name: Reference daily series
+        if: steps.window.outputs.run == 'true'
+        env:
+          ALPHAVANTAGE_API_KEY: ${{ secrets.ALPHAVANTAGE_API_KEY }}
+        run: python3 pipeline/fetch_av.py
+
+      - name: Venue snapshot
+        if: steps.window.outputs.run == 'true'
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: python3 pipeline/fetch_venues.py
+
+      - name: Live gaps
+        if: steps.window.outputs.run == 'true'
+        env:
+          COINGECKO_API_KEY: ${{ secrets.COINGECKO_API_KEY }}
+        run: python3 pipeline/update_live.py
+
+      - name: Validate output
+        if: steps.window.outputs.run == 'true'
+        run: |
+          python3 - <<'PY'
+          import json, datetime as dt, sys
+          uni = json.load(open('config/universe.json'))
+          live = json.load(open('data/live.json'))
+          now = dt.datetime.now(dt.timezone.utc)
+          gen = dt.datetime.fromisoformat(live['generated_at'])
+          age = (now - gen).total_seconds() / 60
+          print(f"generated_at={live['generated_at']} age={age:.1f}m session={live['session']}")
+          if age > 60:
+              sys.exit(f"live.json is stale: {age:.0f} minutes old")
+          bad = []
+          for a in uni['assets']:
+              sym = a['symbol']
+              e = live.get('assets', {}).get(sym) or {}
+              if not e.get('price_usd') or not e.get('price_ts'):
+                  bad.append(f"{sym}: missing price")
+                  continue
+              p_age = (now - dt.datetime.fromisoformat(e['price_ts'])).total_seconds() / 60
+              print(f"{sym}: px={e['price_usd']:.2f} raw={e.get('raw_gap_pct')}% corr={e.get('corrected_gap_pct')}% "
+                    f"ref={e.get('ref_session')} price_age={p_age:.0f}m")
+              if p_age > 240:
+                  bad.append(f"{sym}: price {p_age:.0f} minutes old")
+          if bad:
+              sys.exit("bad output: " + "; ".join(bad))
+          print("ok")
+          PY
+
+      - name: Commit and push
+        if: steps.window.outputs.run == 'true'
+        run: |
+          git config user.name "Septian Panjaya"
+          git config user.email "195669669+dannytungadi5@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "no data changes"
+            exit 0
+          fi
+          git commit -m "data: daily refresh $(date -u +%Y-%m-%d)"
+          git push
