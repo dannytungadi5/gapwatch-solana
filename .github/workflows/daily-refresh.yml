@@ -4,6 +4,8 @@ name: daily data refresh
 #   data/raw/av_*.json      reference daily series (Alpha Vantage)
 #   data/live.json          session status, prices, raw/corrected gaps, venue panel
 #   data/raw/*_hourly.json  hourly cache for the asset detail chart
+#   data/bell/<date>.json   daily Closing Bell snapshot, anchored as a memo
+#   data/bells.json         bell log (append-only, one bell per UTC date)
 # data/backtest_results.json and data/replay.json are not touched: the headline
 # backtest stays exactly as it was at submission.
 
@@ -91,6 +93,23 @@ jobs:
           print("ok")
           PY
 
+      - name: Closing Bell anchor (devnet)
+        id: bell
+        if: steps.window.outputs.run == 'true'
+        # A bell failure must not cost the snapshot commit, so this step is
+        # allowed to fail here and the run is failed at the end instead.
+        continue-on-error: true
+        env:
+          BELL_DEVNET_KEYPAIR: ${{ secrets.BELL_DEVNET_KEYPAIR }}
+        run: |
+          set -euo pipefail
+          python3 -m pip install --quiet --disable-pip-version-check -r requirements.txt
+          kp="$(mktemp)"
+          trap 'rm -f "$kp"' EXIT
+          chmod 600 "$kp"
+          printf '%s' "$BELL_DEVNET_KEYPAIR" > "$kp"
+          python3 pipeline/closing_bell.py send "$kp"
+
       - name: Commit and push
         if: steps.window.outputs.run == 'true'
         run: |
@@ -103,3 +122,9 @@ jobs:
           fi
           git commit -m "data: daily refresh $(date -u +%Y-%m-%d)"
           git push
+
+      - name: Fail the run if the bell anchor failed
+        if: steps.window.outputs.run == 'true' && steps.bell.outcome == 'failure'
+        run: |
+          echo "Closing Bell anchor failed; the snapshot data above was still committed." >&2
+          exit 1

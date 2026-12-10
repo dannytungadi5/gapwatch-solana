@@ -78,7 +78,7 @@ Closing Bell: one notarized memo transaction per trading day on Solana devnet.
 - Reference daily series covers ~100 days on the free tier.
 - Issuer multipliers (corporate actions) are applied per event from the issuer's official multiplier history.
 - "Gap size after 30bp cost" (hero/Evidence tiles) is the size of the gap minus a cost haircut - an upper bound on opportunity, not a realized return. A simplified realized model (enter at the pre-open token price in the gap direction, exit at the next open, less 30bp) has a negative median for all five assets in the current window.
-- Snapshots and bells are currently refreshed/sent manually (hourly during the hackathon, one bell per trading day at the close). Automation is post-deadline work.
+- Snapshots and the Closing Bell refresh daily from a scheduled workflow (`.github/workflows/daily-refresh.yml`, 00:20 UTC), which commits the updated `data/` files and anchors each day's bell as a Solana devnet memo transaction. The workflow stops after the 2026-12-15 UTC run, so what the site serves is a snapshot frozen at that date.
 - The CSP is a meta tag: frame-ancestors and report-uri need HTTP headers, which GitHub Pages cannot set. On index.html scripts are self-only and connections are self + the devnet RPC; style-src keeps 'unsafe-inline' for inline SVG attributes, and fonts load from fonts.googleapis.com/fonts.gstatic.com. The share card (card.html) additionally allows 'unsafe-inline' scripts because its renderer is a single inline script block.
 - This is measurement, not advice: no order execution, no signals, no price predictions.
 
