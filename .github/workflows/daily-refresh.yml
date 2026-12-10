@@ -30,8 +30,10 @@ jobs:
         id: window
         run: |
           today=$(date -u +%Y-%m-%d)
-          if [[ "$today" > "2026-12-15" ]]; then
-            echo "Past 2026-12-15 UTC: data is frozen, nothing to do."
+          # Frozen from 2026-12-15 00:00 UTC: no run, no commit, no bell.
+          # The last run allowed to write anything is 2026-12-14 00:20 UTC.
+          if [[ "$today" > "2026-12-14" ]]; then
+            echo "At or after 2026-12-15 00:00 UTC: data and bell are frozen, nothing to do."
             echo "run=false" >> "$GITHUB_OUTPUT"
           else
             echo "run=true" >> "$GITHUB_OUTPUT"
