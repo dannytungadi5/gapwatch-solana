@@ -102,33 +102,44 @@
   "sym": "NVDA",
   "ref_session": "2026-12-10",
   "fired_at": "2026-12-11T01:03:00.237748+00:00",
-  "last_seen": "2026-12-11T01:03:00.237748+00:00",
-  "corrected_gap_pct": -0.591,
-  "raw_gap_pct": -0.441,
+  "last_seen": "2026-12-11T15:25:48.266688+00:00",
+  "corrected_gap_pct": -0.779,
+  "raw_gap_pct": -0.63,
   "threshold_pct": 0.5,
-  "reserve_usd": 2294364.9217,
-  "session_status": "overnight"
+  "reserve_usd": 2310782.1034,
+  "session_status": "regular"
  },
  {
   "sym": "CRCL",
   "ref_session": "2026-12-10",
   "fired_at": "2026-12-11T01:03:00.237748+00:00",
-  "last_seen": "2026-12-11T01:03:00.237748+00:00",
-  "corrected_gap_pct": -1.176,
-  "raw_gap_pct": -0.566,
+  "last_seen": "2026-12-11T15:25:48.266688+00:00",
+  "corrected_gap_pct": -2.681,
+  "raw_gap_pct": -2.08,
   "threshold_pct": 0.5,
-  "reserve_usd": 2417886.2934,
-  "session_status": "overnight"
+  "reserve_usd": 2152034.0297,
+  "session_status": "regular"
  },
  {
   "sym": "MSFT",
   "ref_session": "2026-12-10",
   "fired_at": "2026-12-11T01:03:00.237748+00:00",
-  "last_seen": "2026-12-11T01:03:00.237748+00:00",
-  "corrected_gap_pct": -0.57,
-  "raw_gap_pct": -0.519,
+  "last_seen": "2026-12-11T15:25:48.266688+00:00",
+  "corrected_gap_pct": -0.744,
+  "raw_gap_pct": -0.693,
   "threshold_pct": 0.5,
-  "reserve_usd": 326534.4108,
-  "session_status": "overnight"
+  "reserve_usd": 326129.2223,
+  "session_status": "regular"
+ },
+ {
+  "sym": "TSLA",
+  "ref_session": "2026-12-10",
+  "fired_at": "2026-12-11T15:25:48.266688+00:00",
+  "last_seen": "2026-12-11T15:25:48.266688+00:00",
+  "corrected_gap_pct": -0.885,
+  "raw_gap_pct": -1.078,
+  "threshold_pct": 0.5,
+  "reserve_usd": 1890557.5813,
+  "session_status": "regular"
  }
 ]
