@@ -1,34 +1,34 @@
 {
   "chain": "solana-devnet",
   "session_date_utc": "2026-12-12",
-  "built_at_utc": "2026-12-12T00:58:16+00:00",
+  "built_at_utc": "2026-12-12T14:56:40+00:00",
   "asset_count": 5,
   "largest_corrected_gap": {
     "symbol": "CRCL",
-    "corrected_gap_pct": 1.318
+    "corrected_gap_pct": 3.01
   },
   "gaps": [
     {
       "symbol": "NVDA",
-      "corrected_gap_pct": 0.082
+      "corrected_gap_pct": 0.194
     },
     {
       "symbol": "TSLA",
-      "corrected_gap_pct": 0.363
+      "corrected_gap_pct": 0.876
     },
     {
       "symbol": "CRCL",
-      "corrected_gap_pct": 1.318
+      "corrected_gap_pct": 3.01
     },
     {
       "symbol": "SPY",
-      "corrected_gap_pct": 0.294
+      "corrected_gap_pct": 0.618
     },
     {
       "symbol": "MSFT",
-      "corrected_gap_pct": 0.342
+      "corrected_gap_pct": 0.125
     }
   ],
   "source": "data/live.json (CoinGecko API onchain data)",
-  "sha256": "1294a7e83663ca5b5b4b69deb222560080c340131b8915a485496bf9dabefb37"
+  "sha256": "ceb7802f58f6fcdbfa4ee98d9cb28e5bcdfabcade738afe590e4261e3ac08761"
 }

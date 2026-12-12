@@ -37,6 +37,13 @@
   "date": "2026-12-12",
   "missed": false,
   "hash": "1294a7e83663ca5b5b4b69deb222560080c340131b8915a485496bf9dabefb37",
-  "explorer": "https://explorer.solana.com/tx/2H9Uum72X1eMcUaAbk6FUqa5cqGUuRHvjnSCoXv6bhJYSWNTr4aWY5fV6XAJQVkQtuPWVcjpsU6pXFPcF8ivmWiM?cluster=devnet"
+  "explorer": "https://explorer.solana.com/tx/2H9Uum72X1eMcUaAbk6FUqa5cqGUuRHvjnSCoXv6bhJYSWNTr4aWY5fV6XAJQVkQtuPWVcjpsU6pXFPcF8ivmWiM?cluster=devnet",
+  "superseded": true
+ },
+ {
+  "date": "2026-12-12",
+  "missed": false,
+  "hash": "ceb7802f58f6fcdbfa4ee98d9cb28e5bcdfabcade738afe590e4261e3ac08761",
+  "explorer": "https://explorer.solana.com/tx/3WD7WhDRuGHBurUESnPyPUKtfW75hDHePDSfNXmLMDnZ8KwvocT5PzeQs3YyKQ2yGkTbFajJz1C7imMhjJdfyNrL?cluster=devnet"
  }
 ]
