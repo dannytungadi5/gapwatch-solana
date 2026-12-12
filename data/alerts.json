@@ -141,5 +141,16 @@
   "threshold_pct": 0.5,
   "reserve_usd": 1890557.5813,
   "session_status": "regular"
+ },
+ {
+  "sym": "CRCL",
+  "ref_session": "2026-12-11",
+  "fired_at": "2026-12-12T00:58:06.061721+00:00",
+  "last_seen": "2026-12-12T00:58:06.061721+00:00",
+  "corrected_gap_pct": 1.318,
+  "raw_gap_pct": 1.943,
+  "threshold_pct": 0.5,
+  "reserve_usd": 2149515.1689,
+  "session_status": "overnight"
  }
 ]
