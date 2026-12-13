@@ -1,77 +1,77 @@
 {
- "generated_at": "2026-12-13T00:56:18.897265+00:00",
+ "generated_at": "2026-12-13T13:38:15.695058+00:00",
  "session": {
   "status": "weekend",
   "open": false
  },
  "assets": {
   "NVDA": {
-   "reserve_usd": 2356862.2229,
-   "data_age_min": 12.3,
-   "price_usd": 127.6729411543453,
-   "price_ts": "2026-12-13T00:44:00+00:00",
+   "reserve_usd": 2370128.2699,
+   "data_age_min": 13.3,
+   "price_usd": 128.86537294120828,
+   "price_ts": "2026-12-13T13:25:00+00:00",
    "ref_close": 127.53,
    "ref_session": "2026-12-11",
    "multiplier": 1.0028200945446666,
-   "raw_gap_pct": -0.169,
+   "raw_gap_pct": 0.763,
    "baseline_premium_pct": 0.15,
-   "corrected_gap_pct": -0.319,
+   "corrected_gap_pct": 0.612,
    "alert_threshold_pct": 0.5,
-   "alert": false
+   "alert": true
   },
   "TSLA": {
-   "reserve_usd": 1901671.2566,
-   "data_age_min": 50.3,
-   "price_usd": 351.31754792271073,
-   "price_ts": "2026-12-13T00:06:00+00:00",
+   "reserve_usd": 1904896.0304,
+   "data_age_min": 28.3,
+   "price_usd": 351.5267962786029,
+   "price_ts": "2026-12-13T13:10:00+00:00",
    "ref_close": 349.17,
    "ref_session": "2026-12-11",
    "multiplier": 1.0,
-   "raw_gap_pct": 0.615,
+   "raw_gap_pct": 0.675,
    "baseline_premium_pct": -0.196,
-   "corrected_gap_pct": 0.812,
+   "corrected_gap_pct": 0.872,
    "alert_threshold_pct": 0.5,
    "alert": true
   },
   "CRCL": {
-   "reserve_usd": 2182891.293,
-   "data_age_min": 20.3,
-   "price_usd": 45.575870771577286,
-   "price_ts": "2026-12-13T00:36:00+00:00",
+   "reserve_usd": 2184005.6871,
+   "data_age_min": 2.3,
+   "price_usd": 45.5066343758245,
+   "price_ts": "2026-12-13T13:36:00+00:00",
    "ref_close": 44.08,
    "ref_session": "2026-12-11",
    "multiplier": 1.0,
-   "raw_gap_pct": 3.394,
+   "raw_gap_pct": 3.236,
    "baseline_premium_pct": 0.617,
-   "corrected_gap_pct": 2.76,
+   "corrected_gap_pct": 2.603,
    "alert_threshold_pct": 0.5,
    "alert": true
   },
   "SPY": {
-   "reserve_usd": 1881613.7497,
-   "data_age_min": 48.3,
-   "price_usd": 712.2527293104507,
-   "price_ts": "2026-12-13T00:08:00+00:00",
+   "reserve_usd": 1885063.0928,
+   "data_age_min": 82.3,
+   "price_usd": 716.6156246243092,
+   "price_ts": "2026-12-13T12:16:00+00:00",
    "ref_close": 705.29,
    "ref_session": "2026-12-11",
    "multiplier": 1.007474126658766,
-   "raw_gap_pct": 0.238,
+   "raw_gap_pct": 0.852,
    "baseline_premium_pct": -0.158,
-   "corrected_gap_pct": 0.397,
+   "corrected_gap_pct": 1.012,
    "alert_threshold_pct": 0.5,
-   "alert": false
+   "alert": true
   },
   "MSFT": {
-   "reserve_usd": 326630.2678,
-   "data_age_min": 36.3,
-   "price_usd": 443.89366379294836,
-   "price_ts": "2026-12-13T00:20:00+00:00",
+   "reserve_usd": 329495.3843,
+   "data_age_min": 49.3,
+   "price_usd": 444.8825045905029,
+   "price_ts": "2026-12-13T12:49:00+00:00",
    "ref_close": 439.91,
    "ref_session": "2026-12-11",
    "multiplier": 1.0072609810787718,
-   "raw_gap_pct": 0.178,
+   "raw_gap_pct": 0.401,
    "baseline_premium_pct": 0.046,
-   "corrected_gap_pct": 0.132,
+   "corrected_gap_pct": 0.355,
    "alert_threshold_pct": 0.5,
    "alert": false
   }
@@ -83,55 +83,55 @@
      "name": "NVDAx / USDC",
      "address": "49iMatQtoyabsYAQc8GafVq6aeBFVDxSRH44oiatyyw6",
      "dex": "raydium-clmm",
-     "reserve_usd": 2356862.2229,
-     "vol_h24": 576637.823510332,
+     "reserve_usd": 2370128.2699,
+     "vol_h24": 485941.480469048,
      "selected": true,
-     "vol_share": 0.4526
+     "vol_share": 0.4397
     },
     {
      "name": "SI / NVDAx",
      "address": "B4VFURUHHzyt8YzBGBV9jiarBvjh1EbMAbRNBnNqaxUD",
      "dex": "raydium",
-     "reserve_usd": 479288.5982,
-     "vol_h24": 292724.898534854,
+     "reserve_usd": 481977.2861,
+     "vol_h24": 149420.78777956,
      "selected": false,
-     "vol_share": 0.2298
+     "vol_share": 0.1352
     },
     {
      "name": "NVDAx / SOL",
      "address": "38rXq2BuwdNcfnwydw6S2srpNK9N4gVzf39f69suPMsF",
      "dex": "raydium-clmm",
-     "reserve_usd": 320159.4007,
-     "vol_h24": 119327.367342684,
+     "reserve_usd": 378946.8671,
+     "vol_h24": 152229.552850193,
      "selected": false,
-     "vol_share": 0.0937
+     "vol_share": 0.1377
     },
     {
      "name": "NVDAx / SOL",
      "address": "FCn5zw4gAcfRpQgst5ThFuzBGXbbJ6RocVErgC4vJ9j1",
      "dex": "meteora",
-     "reserve_usd": 152099.6679,
-     "vol_h24": 103305.063711343,
+     "reserve_usd": 157111.8931,
+     "vol_h24": 121994.88774373,
      "selected": false,
-     "vol_share": 0.0811
+     "vol_share": 0.1104
     },
     {
      "name": "NVDAx / USDC",
      "address": "6R4r93V5fcMzc13CL2enEepDSYcr4Qx3ptZBDwudTXCo",
      "dex": "orca",
-     "reserve_usd": 127158.8004,
-     "vol_h24": 104850.33505984,
+     "reserve_usd": 128552.415,
+     "vol_h24": 115061.406969861,
      "selected": false,
-     "vol_share": 0.0823
+     "vol_share": 0.1041
     },
     {
      "name": "NVDAx / SOL",
      "address": "8Vy5Rjb9vg5nLb8L1r4Di8p9py5BTkp8UJSMHG8AD2zs",
      "dex": "orca",
-     "reserve_usd": 117043.0756,
-     "vol_h24": 77106.2149635706,
+     "reserve_usd": 117066.9284,
+     "vol_h24": 80604.252523253,
      "selected": false,
-     "vol_share": 0.0605
+     "vol_share": 0.0729
     }
    ],
    "confidence": "ticker+contract match, trades verified",
@@ -144,55 +144,55 @@
      "name": "TSLAx / USDC",
      "address": "8aDaBQkTrS6HVMjyc6EZebgdiaXhLYGriDWKWWp1NpFF",
      "dex": "raydium-clmm",
-     "reserve_usd": 1901671.2566,
-     "vol_h24": 432200.472981265,
+     "reserve_usd": 1904896.0304,
+     "vol_h24": 426123.058975607,
      "selected": true,
-     "vol_share": 0.6848
+     "vol_share": 0.6554
     },
     {
      "name": "TSLAx / USDC",
      "address": "HHQUnUbmWLrYzkscDY1C3deEFbGtiGBGoHjpANogmvum",
      "dex": "raydium-clmm",
-     "reserve_usd": 308493.104,
-     "vol_h24": 2641.2354584756,
+     "reserve_usd": 304451.0117,
+     "vol_h24": 3300.7933531645,
      "selected": false,
-     "vol_share": 0.0042
+     "vol_share": 0.0051
     },
     {
      "name": "TSLAx / USDC",
      "address": "6FQQyf7UcyU86TZC1cmAcfC4a18SJyDggEKtQfTJWmfs",
      "dex": "byreal",
-     "reserve_usd": 134040.635,
-     "vol_h24": 2112.4201567956,
+     "reserve_usd": 133485.3691,
+     "vol_h24": 2438.235467774,
      "selected": false,
-     "vol_share": 0.0033
-    },
-    {
-     "name": "TSLAx / USDC",
-     "address": "9p7abUFv31ycgu9kckvnoqMMvBy67dqTDM2m6HP9xokN",
-     "dex": "orca",
-     "reserve_usd": 69532.3429,
-     "vol_h24": 127755.221753812,
-     "selected": false,
-     "vol_share": 0.2024
+     "vol_share": 0.0038
     },
     {
      "name": "TSLA / TSLAx",
      "address": "8k2c9Kiavx5pbWc2dmzhL7vFp11sLgMcKFfSueq8haAh",
      "dex": "meteora",
-     "reserve_usd": 63486.6555,
-     "vol_h24": 25083.4001688591,
+     "reserve_usd": 63382.7886,
+     "vol_h24": 28580.9618661908,
      "selected": false,
-     "vol_share": 0.0397
+     "vol_share": 0.044
+    },
+    {
+     "name": "TSLAx / USDC",
+     "address": "9p7abUFv31ycgu9kckvnoqMMvBy67dqTDM2m6HP9xokN",
+     "dex": "orca",
+     "reserve_usd": 47579.3301,
+     "vol_h24": 140171.957721164,
+     "selected": false,
+     "vol_share": 0.2156
     },
     {
      "name": "TSLAx / SOL",
      "address": "CKmjDiqBCRqR8xk5FjnFiQXuCFsGchiLv9YwYVnE5RJ8",
      "dex": "raydium-clmm",
-     "reserve_usd": 35186.2285,
-     "vol_h24": 41354.4338488846,
+     "reserve_usd": 31465.135,
+     "vol_h24": 49516.9286790341,
      "selected": false,
-     "vol_share": 0.0655
+     "vol_share": 0.0762
     }
    ],
    "confidence": "ticker+contract match, trades verified",
@@ -205,55 +205,55 @@
      "name": "CRCLx / USDC",
      "address": "GYqHjuDzTiw7i52Xv1qohDE6eJr6eSZpsrBVikGZyaFV",
      "dex": "raydium-clmm",
-     "reserve_usd": 2182891.293,
-     "vol_h24": 288401.41542172,
+     "reserve_usd": 2184005.6871,
+     "vol_h24": 267598.47300505,
      "selected": true,
-     "vol_share": 0.7533
+     "vol_share": 0.7232
     },
     {
      "name": "CRCLx / SOL",
      "address": "EGxN7NHMGQLwJC89cbfT1VQtgeNRTnfpYbKh88QnMP1F",
      "dex": "raydium-clmm",
-     "reserve_usd": 568099.2877,
-     "vol_h24": 43835.3396843094,
+     "reserve_usd": 568028.825,
+     "vol_h24": 46382.3531333496,
      "selected": false,
-     "vol_share": 0.1145
+     "vol_share": 0.1253
     },
     {
      "name": "CRCLx / USDC",
      "address": "Hv44BZaqT5URrrAtGk6jvfbWKL2PytWA4ur2r1QnvtQa",
      "dex": "byreal",
-     "reserve_usd": 487487.6907,
-     "vol_h24": 14041.6347670262,
+     "reserve_usd": 487609.5041,
+     "vol_h24": 15491.5662843386,
      "selected": false,
-     "vol_share": 0.0367
+     "vol_share": 0.0419
     },
     {
      "name": "CRCLx / USDC",
      "address": "G39wywquKbHK8F2wZZZFX3fcsyG91VCCbbr6WEVp5axy",
      "dex": "raydium-clmm",
-     "reserve_usd": 394251.6925,
-     "vol_h24": 6390.9681057429,
+     "reserve_usd": 394832.936,
+     "vol_h24": 7659.2264917011,
      "selected": false,
-     "vol_share": 0.0167
+     "vol_share": 0.0207
     },
     {
      "name": "CRCLx / SOL",
      "address": "3zozghHn3cCmbAVPF3Bm5AiyT7VorSdHwTt2qJjLfDo2",
      "dex": "raydium-clmm",
-     "reserve_usd": 190533.2708,
-     "vol_h24": 29789.4933087565,
+     "reserve_usd": 190952.849,
+     "vol_h24": 31708.2209334008,
      "selected": false,
-     "vol_share": 0.0778
+     "vol_share": 0.0857
     },
     {
      "name": "MSTRx / CRCLx",
      "address": "Beq8qZeJ4UkdWW7yhnssLzgcGYj9syivePzrtFyc1AYF",
      "dex": "raydium-clmm",
-     "reserve_usd": 38593.8437,
-     "vol_h24": 400.4045353972,
+     "reserve_usd": 38482.9923,
+     "vol_h24": 1195.7899767172,
      "selected": false,
-     "vol_share": 0.001
+     "vol_share": 0.0032
     }
    ],
    "confidence": "ticker+contract match, trades verified",
@@ -266,55 +266,55 @@
      "name": "SPYx / USDC",
      "address": "6truu3rZuiB9rKQg4VYC3Dt3QwV7DgwGqXrYUcrvnDDE",
      "dex": "raydium-clmm",
-     "reserve_usd": 1881613.7497,
-     "vol_h24": 205378.428534377,
+     "reserve_usd": 1885063.0928,
+     "vol_h24": 190909.673585939,
      "selected": true,
-     "vol_share": 0.2455
+     "vol_share": 0.1974
     },
     {
      "name": "STONK / SPYx",
      "address": "7a8xxAJBELDo6P9dikSYctdw6ce8F4mWr3ahcAD8Ao49",
      "dex": "raydium-clmm",
-     "reserve_usd": 971276.0561,
-     "vol_h24": 72977.4990899997,
+     "reserve_usd": 958238.0776,
+     "vol_h24": 99626.4346748923,
      "selected": false,
-     "vol_share": 0.0872
+     "vol_share": 0.103
     },
     {
      "name": "SPYx / SOL",
      "address": "BS9uyGV6XmNnPkM4f3xgxCdQEaFv7RSKs6fwrpvYHxfL",
      "dex": "raydium-clmm",
-     "reserve_usd": 307098.2597,
-     "vol_h24": 28585.9510294914,
+     "reserve_usd": 308017.4833,
+     "vol_h24": 31085.6809504103,
      "selected": false,
-     "vol_share": 0.0342
+     "vol_share": 0.0321
     },
     {
      "name": "SPYx / USDC",
      "address": "4pCZCVEiYyT4efNdXUdL2tJF8VGMgiMXrZWq6FiNXhRw",
      "dex": "raydium-clmm",
-     "reserve_usd": 295868.0041,
-     "vol_h24": 416307.244626471,
+     "reserve_usd": 298054.3847,
+     "vol_h24": 506997.521702118,
      "selected": false,
-     "vol_share": 0.4977
+     "vol_share": 0.5241
     },
     {
      "name": "SPYx / USDC",
      "address": "27x6aSxcAm6SoazoxmmTtFg6fWMQuNmdKJmHagq1DUZy",
      "dex": "byreal",
-     "reserve_usd": 205930.4534,
-     "vol_h24": 106426.77419086,
+     "reserve_usd": 207235.7181,
+     "vol_h24": 132396.684170852,
      "selected": false,
-     "vol_share": 0.1272
+     "vol_share": 0.1369
     },
     {
      "name": "SPYx / USDC",
      "address": "Fae5dWVntUt6zbWu2voXxioDpMii7SqQwtsxBmoVCsHR",
      "dex": "orca",
-     "reserve_usd": 150501.5409,
-     "vol_h24": 6779.0141469202,
+     "reserve_usd": 151551.5402,
+     "vol_h24": 6281.9622287204,
      "selected": false,
-     "vol_share": 0.0081
+     "vol_share": 0.0065
     }
    ],
    "confidence": "ticker+contract match, trades verified",
@@ -327,55 +327,55 @@
      "name": "MSFTx / USDC",
      "address": "D6bRhQUcR9B7bPbbqgxpE17MjyUjBtr8hHQCcJoHrrv1",
      "dex": "raydium-clmm",
-     "reserve_usd": 326630.2678,
-     "vol_h24": 14643.9532369491,
+     "reserve_usd": 329495.3843,
+     "vol_h24": 86997.2811594552,
      "selected": true,
-     "vol_share": 0.521
+     "vol_share": 0.5453
     },
     {
      "name": "MSFTx / USDC",
      "address": "CLu4kFM4nb67xrdN7vJnMxXXir8Z5hA4HJUzPFccXjsL",
      "dex": "raydium-clmm",
-     "reserve_usd": 215774.1153,
-     "vol_h24": 6173.8722774123,
+     "reserve_usd": 220658.9418,
+     "vol_h24": 51592.0277406874,
      "selected": false,
-     "vol_share": 0.2197
+     "vol_share": 0.3234
     },
     {
      "name": "MSFTx / USDC",
      "address": "88zgtW5GqZRAxmfHbWZwbzAqR42VEHusq9KhxY82BDis",
      "dex": "hadron",
-     "reserve_usd": 24866.1034,
-     "vol_h24": 602.6676722149,
+     "reserve_usd": 25044.1781,
+     "vol_h24": 6739.2640833718,
      "selected": false,
-     "vol_share": 0.0214
-    },
-    {
-     "name": "MSFTx / SOL",
-     "address": "HrkeM8zFLiLp7ShhZKkM3b6Tvt8Aq2AKFcCvxRnfwKaq",
-     "dex": "raydium-clmm",
-     "reserve_usd": 21680.3833,
-     "vol_h24": 3724.4321241405,
-     "selected": false,
-     "vol_share": 0.1325
+     "vol_share": 0.0422
     },
     {
      "name": "LinkedInu / MSFTx",
      "address": "CMcEKRDMpLPtijKpt57zYAba6f57oB65xDXPa3W7zMBF",
      "dex": "raydium",
-     "reserve_usd": 21119.7744,
-     "vol_h24": 951.2416070019,
+     "reserve_usd": 22989.2842,
+     "vol_h24": 1353.1412231463,
      "selected": false,
-     "vol_share": 0.0338
+     "vol_share": 0.0085
     },
     {
-     "name": "Qubits / MSFTx",
-     "address": "5zcz4BPzXF5cXBZVuFzmrfRVZKqG1vzd4cfZ9Rdg1qB3",
-     "dex": "pumpswap",
-     "reserve_usd": 6675.5029,
-     "vol_h24": 2009.879456518,
+     "name": "MSFTx / SOL",
+     "address": "HrkeM8zFLiLp7ShhZKkM3b6Tvt8Aq2AKFcCvxRnfwKaq",
+     "dex": "raydium-clmm",
+     "reserve_usd": 21746.8857,
+     "vol_h24": 6796.4876356468,
      "selected": false,
-     "vol_share": 0.0715
+     "vol_share": 0.0426
+    },
+    {
+     "name": "microshit / MSFTx",
+     "address": "9kKtwUfkaAET1pQCw6Ld5jqUAVEtBQTrtvuTixXn9xiy",
+     "dex": "pump-fun",
+     "reserve_usd": 2666.476,
+     "vol_h24": 6058.4461213575,
+     "selected": false,
+     "vol_share": 0.038
     }
    ],
    "confidence": "ticker+contract match, trades verified",
